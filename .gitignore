@@ -1,0 +1,22 @@
+# dependencias y salidas de build
+node_modules/
+out/
+web/dist/
+
+# secretos y configuración local
+.env
+.env.*
+.claude/
+
+# sistema
+.DS_Store
+
+# contenido de los videos (cada reel es personal o de marca; no se versiona)
+/reels/
+guiones/
+public/*
+!public/brand/
+!public/fonts/
+
+# generado: lo regenera `node scripts/reel.mjs sync`, pero lee reels/
+src/reels/registry.gen.ts

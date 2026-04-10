@@ -1,0 +1,39 @@
+{
+  "name": "boba-reels",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Plantilla de Reels 9:16 para Boba & Coffee POS (Remotion)",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render:hora-pico": "remotion render src/index.ts HoraPico out/boba-reel-hora-pico.mp4 --concurrency=3",
+    "render:corte": "remotion render src/index.ts CorteDeCaja out/boba-reel-corte-de-caja.mp4 --concurrency=3",
+    "voz:hora-pico": "node scripts/generar-voz.mjs guiones/voz-hora-pico.srt public/hora-pico/voz.mp3",
+    "voz:corte": "node scripts/generar-voz.mjs guiones/voz-corte-de-caja.srt public/corte-de-caja/voz.mp3",
+    "reel": "node scripts/reel.mjs",
+    "reel:new": "node scripts/reel.mjs new",
+    "reel:guion": "node scripts/reel.mjs guion",
+    "reel:voz": "node scripts/reel.mjs voz",
+    "reel:render": "node scripts/reel.mjs render",
+    "reel:todo": "node scripts/reel.mjs todo",
+    "reel:still": "node scripts/reel.mjs still",
+    "web": "vite --config web/vite.config.ts",
+    "build": "vite build --config web/vite.config.ts",
+    "web:typecheck": "tsc -p web/tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.300",
+    "@remotion/player": "4.0.300",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "remotion": "4.0.300"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "5.8.3",
+    "vite": "^6.4.6"
+  }
+}

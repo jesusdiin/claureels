@@ -1,0 +1,57 @@
+{
+  "motivos": [
+    "planta",
+    "cereza",
+    "semilla",
+    "grano-tostado",
+    "taza",
+    "hoja",
+    "luna",
+    "cerebro",
+    "reloj",
+    "molecula",
+    "perla-boba",
+    "vaso-boba",
+    "espresso",
+    "leche",
+    "hielo",
+    "hoja-te",
+    "gota",
+    "zzz"
+  ],
+  "escenas": [
+    "barra",
+    "noche",
+    "detalle",
+    "mostrador-cold-brew",
+    "tueste",
+    "amanecer",
+    "laboratorio",
+    "mesa-te",
+    "cocina-hielo",
+    "origen"
+  ],
+  "objetos": [
+    "vaso-espresso",
+    "vaso-latte",
+    "vaso-boba",
+    "vaso-cold-brew",
+    "grano",
+    "hoja",
+    "molecula",
+    "cerebro",
+    "luna",
+    "cold-brew",
+    "prensa",
+    "taza-cafe",
+    "hielo",
+    "tetera",
+    "cappuccino-capas",
+    "capucha"
+  ],
+  "widgets": [
+    "pildora",
+    "medidor",
+    "reloj"
+  ]
+}

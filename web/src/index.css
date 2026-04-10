@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #2a1210;
+  --color-wall: #3e241b;
+  --color-caramel: #c98a5c;
+  --color-cream: #f6ede6;
+  --color-muted: #9c8b84;
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  @apply bg-[#1d0e0b] text-cream antialiased;
+}

@@ -1,0 +1,35 @@
+import { useEffect, useState } from "react";
+import { ReelList } from "./pages/ReelList";
+import { ReelEditor } from "./pages/ReelEditor";
+import type { Paso } from "./components/Stepper";
+
+// Enrutado con hash: #/ lista · #/reel/<slug>/<paso> editor por etapas
+const useHash = () => {
+  const [hash, setHash] = useState(window.location.hash);
+  useEffect(() => {
+    const f = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", f);
+    return () => window.removeEventListener("hashchange", f);
+  }, []);
+  return hash;
+};
+
+export const App = () => {
+  const hash = useHash();
+  const m = hash.match(/^#\/reel\/([a-z0-9-]+)(?:\/(idea|guion|diseno|audio|render))?$/);
+  return (
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-10 border-b border-white/10 bg-ink/80 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3">
+          <a href="#/" className="font-semibold tracking-tight">
+            Reels <span className="text-caramel">· Boba & Coffee</span>
+          </a>
+          <span className="text-xs text-muted">Servidor local</span>
+        </div>
+      </header>
+      <main className="mx-auto max-w-7xl px-6 py-8">
+        {m ? <ReelEditor key={m[1]} slug={m[1]} paso={(m[2] ?? "idea") as Paso} /> : <ReelList />}
+      </main>
+    </div>
+  );
+};

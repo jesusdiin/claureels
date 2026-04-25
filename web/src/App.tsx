@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { ReelList } from "./pages/ReelList";
-import { ReelEditor } from "./pages/ReelEditor";
+import { ReelList } from "./views/ReelList";
+import { ReelEditor } from "./views/ReelEditor";
 import type { Paso } from "./components/Stepper";
 
 // Enrutado con hash: #/ lista · #/reel/<slug>/<paso> editor por etapas

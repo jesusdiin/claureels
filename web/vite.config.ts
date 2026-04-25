@@ -6,7 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 // @ts-expect-error módulo JS sin tipos
 import { apiMiddleware } from "../server/api.mjs";
 // @ts-expect-error módulo JS sin tipos
-import { sincronizar } from "../scripts/reel.mjs";
+import { sincronizar } from "../pipeline/index.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 

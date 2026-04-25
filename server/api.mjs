@@ -23,7 +23,7 @@ import {
   svgDeFrase,
   still,
   render,
-} from "../scripts/reel.mjs";
+} from "../pipeline/index.mjs";
 
 class HttpError extends Error {
   constructor(status, message) {

@@ -1,0 +1,75 @@
+import { PROMPT_ILUSTRAR, ROOT } from "../utils/paths.mjs";
+import { guardarReel, leerGuion, leerReel } from "../repository/reels.mjs";
+import { extraerSvg, tituloSvg } from "../helpers/svg.mjs";
+import { parseFrasesSrt } from "../helpers/srt.mjs";
+import { correr } from "../utils/proceso.mjs";
+import { revisarPertinencia, revisarSvg } from "../validators/svg.mjs";
+import { moverFrase } from "./movimiento.mjs";
+import { PARALELO, enParalelo } from "../utils/paralelo.mjs";
+import fs from "node:fs";
+import path from "node:path";
+
+export const guardarIlustracion = (slug, n, svg) => {
+  const nn = String(n).padStart(2, "0");
+  const dir = path.join(ROOT, "public", slug, "escenas");
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, `${nn}.svg`), svg + "\n");
+  const reel = leerReel(slug);
+  const ilustracion = `${slug}/escenas/${nn}.svg`;
+  const motivos = (reel.motivos ?? []).slice();
+  const i = motivos.findIndex((m) => m.cue === n);
+  const titulo = tituloSvg(svg);
+  if (i >= 0) motivos[i] = { ...motivos[i], ilustracion, descripcion: titulo || motivos[i].descripcion };
+  else motivos.push({ cue: n, motivo: "origen", ilustracion, descripcion: titulo });
+  guardarReel(slug, { ...reel, motivos: motivos.sort((a, b) => a.cue - b.cue) });
+};
+
+/** Genera el SVG de la frase n (1-based) con Claude Code y lo guarda. Reintenta una vez si no pasa las revisiones. */
+export const ilustrarFrase = async (slug, n, { onLine = () => {} } = {}) => {
+  const frase = parseFrasesSrt(leerGuion(slug))[n - 1];
+  if (!frase) throw new Error(`El guion no tiene la frase ${n}`);
+  const idea = leerReel(slug).idea ?? "";
+  const plantilla = fs.readFileSync(PROMPT_ILUSTRAR, "utf8").replace("{{FRASE}}", frase).replace("{{IDEA}}", idea).replace("{{NUMERO}}", String(n));
+  let errores = [];
+  for (let intento = 1; intento <= 3; intento++) {
+    const { code, stdout } = await correr("claude", ["-p", plantilla], { onLine });
+    if (code !== 0) throw new Error(`claude -p terminó con código ${code}`);
+    const svg = extraerSvg(stdout);
+    errores = revisarSvg(svg);
+    if (!errores.length) {
+      // pertinencia: solo aviso (las frases abstractas no tienen un sustantivo que dibujar)
+      const avisos = revisarPertinencia(frase, svg);
+      if (avisos.length) onLine(`⚠ frase ${n}: ${avisos.join("; ")}`);
+      guardarIlustracion(slug, n, svg);
+      // el movimiento va con la ilustración: cada imagen nueva ya trae su movimiento
+      let movimiento = "ok";
+      try {
+        await moverFrase(slug, n, { onLine });
+      } catch (e) {
+        movimiento = e.message;
+        onLine(`⚠ frase ${n}: sin movimiento: ${e.message.split("\n")[0]}`);
+      }
+      return { n, descripcion: tituloSvg(svg), movimiento };
+    }
+    onLine(`… frase ${n}, intento ${intento} no pasó: ${errores.join("; ")}`);
+  }
+  throw new Error(`No se pudo ilustrar la frase ${n}:\n${errores.join("\n")}`);
+};
+
+export const ilustrarTodas = async (slug, { onLine = () => {} } = {}) => {
+  const total = parseFrasesSrt(leerGuion(slug)).length;
+  const fallos = [];
+  const numeros = Array.from({ length: total }, (_, k) => k + 1);
+  // cada frase escribe su propio SVG; guardarIlustracion actualiza reel.json de forma síncrona, así que no se pisan
+  await enParalelo(numeros, PARALELO, async (n) => {
+    try {
+      await ilustrarFrase(slug, n, { onLine: (l) => onLine(`[${n}] ${l}`) });
+      onLine(`✓ frase ${n} de ${total}`);
+    } catch (e) {
+      fallos.push(e.message);
+      onLine(`✗ frase ${n}: ${e.message}`);
+    }
+  });
+  if (fallos.length) throw new Error(`${fallos.length} frase(s) sin ilustración`);
+  return { total };
+};

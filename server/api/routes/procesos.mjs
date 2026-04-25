@@ -1,0 +1,50 @@
+import { generarGuion, ilustrarFrase, ilustrarTodas, moverFrase, moverTodas, render, still, voz } from "../../../pipeline/index.mjs";
+import { HttpError } from "../../helpers/errores.mjs";
+import { slugDe } from "../../helpers/slug.mjs";
+import { crearJob } from "../../jobs/trabajos.mjs";
+
+/** Rutas que lanzan trabajos largos (un job con log en vivo) o piden un guion a Claude Code. */
+export const rutasProcesos = [
+  // Genera el movimiento de cada frase como código (reels/<slug>/movimiento/NN.ts).
+  ["POST", /^\/api\/reels\/([a-z0-9-]+)\/mover$/, async ([, slug]) => {
+    slugDe(slug);
+    return { jobId: crearJob(`mover ${slug}`, (onLine) => moverTodas(slug, { onLine })).id };
+  }],
+  ["POST", /^\/api\/reels\/([a-z0-9-]+)\/mover\/(\d+)$/, async ([, slug, n]) => {
+    slugDe(slug);
+    return { jobId: crearJob(`mover ${slug} #${n}`, (onLine) => moverFrase(slug, Number(n), { onLine })).id };
+  }],
+
+  // Ilustra las frases con Claude Code (un SVG por frase, al momento de pedirlo).
+  ["POST", /^\/api\/reels\/([a-z0-9-]+)\/ilustrar$/, async ([, slug]) => {
+    slugDe(slug);
+    return { jobId: crearJob(`ilustrar ${slug}`, (onLine) => ilustrarTodas(slug, { onLine })).id };
+  }],
+  ["POST", /^\/api\/reels\/([a-z0-9-]+)\/ilustrar\/(\d+)$/, async ([, slug, n]) => {
+    slugDe(slug);
+    return { jobId: crearJob(`ilustrar ${slug} #${n}`, (onLine) => ilustrarFrase(slug, Number(n), { onLine })).id };
+  }],
+
+  // Pide un guion a Claude Code. No escribe: el usuario lo revisa y luego lo guarda con PUT.
+  ["POST", /^\/api\/reels\/([a-z0-9-]+)\/guion\/propuesta$/, async ([, slug], _res, body) => {
+    slugDe(slug);
+    return generarGuion(body.idea, { excluir: slug });
+  }],
+
+  ["POST", /^\/api\/reels\/([a-z0-9-]+)\/voz$/, async ([, slug]) => {
+    slugDe(slug);
+    return { jobId: crearJob(`voz ${slug}`, (onLine) => voz(slug, { onLine })).id };
+  }],
+
+  ["POST", /^\/api\/reels\/([a-z0-9-]+)\/still$/, async ([, slug], _res, body) => {
+    slugDe(slug);
+    const seg = Number(body.seg ?? 0);
+    if (!(seg >= 0)) throw new HttpError(400, "Segundo no válido");
+    return { jobId: crearJob(`still ${slug} @${seg}s`, (onLine) => still(slug, seg, { onLine })).id };
+  }],
+
+  ["POST", /^\/api\/reels\/([a-z0-9-]+)\/render$/, async ([, slug]) => {
+    slugDe(slug);
+    return { jobId: crearJob(`render ${slug}`, (onLine) => render(slug, { onLine })).id };
+  }],
+];

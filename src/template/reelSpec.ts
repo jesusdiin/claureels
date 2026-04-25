@@ -4,7 +4,6 @@ import { parseSrt } from "./srt";
 import type { ReelSpec } from "./types";
 import { CorteScreen } from "../reels/CorteScreen";
 import { CardScreen } from "./CardScreen";
-import { MOTIVOS } from "./motivos";
 import type { Movimiento } from "./escenas/movimiento";
 
 /**

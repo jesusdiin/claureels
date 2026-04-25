@@ -3,7 +3,7 @@ import { AbsoluteFill, Audio, interpolate, spring, staticFile, useCurrentFrame, 
 import { CafeScene, ease } from "./CafeScene";
 import { MotivoScene } from "./MotivoScene";
 import { Phone } from "./Phone";
-import { DataLabel, EndCard, Karaoke, StatBadge } from "./Overlays";
+import { DataLabel, EndCard, Karaoke, StatBadge } from "./overlays";
 import type { ReelSpec } from "./types";
 import { useFonts } from "../fonts";
 

@@ -17,8 +17,36 @@ Cada Reel es una carpeta en `reels/<slug>/`:
     npm run reel:todo -- <slug>                # voz + render
 
     npm run studio                             # vista previa en vivo de todos los Reels
+    npm run web                                # portal: idea → guion → ilustraciones → diseño → render
 
 Credenciales de ElevenLabs en `.env`: `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`.
+
+## Estructura del proyecto
+
+    scripts/reel.mjs          CLI: solo despacha comandos (new, guion, voz, still, render, todo, ilustrar, mover)
+    pipeline/                 lógica del pipeline, compartida por la CLI y el portal
+      repository/             leer y escribir reel.json, guion.srt y el registro de composiciones
+      services/               guion, ilustración, movimiento, voz y render
+      validators/             tono, variedad, originalidad, srt, svg, movimiento de frase
+      helpers/                funciones puras: SRT, slugs, números, catálogo de motivos
+      utils/                  procesos hijos, pool en paralelo y rutas
+      prompts/                prompts para Claude Code y ejemplos a evitar
+    server/                   API del portal (Vite la monta en desarrollo)
+      api/                    router, rutas (reels, procesos), SSE y archivos de salida
+      jobs/                   trabajos en segundo plano (uno a la vez)
+      views/                  modelo de resumen que consume la interfaz
+      helpers/                errores HTTP, lectura del body, slug
+    web/src/                  portal React
+      api/                    cliente de la API por dominio (reels, jobs, urls)
+      views/                  pantallas: lista de Reels y editor
+      components/diseno/      tarjetas del paso de diseño
+      steps/                  pasos del flujo
+    src/template/             plantilla Remotion
+      escenas/                escenas por familia (cafe, taller), piezas dibujadas y movimiento
+      overlays/               subtítulos, etiquetas de datos y cierre
+      motivos/                motivos del catálogo
+
+Regla: un archivo que pase de unas 200 líneas se divide por responsabilidad.
 
 ## Tiempos sin números sueltos
 

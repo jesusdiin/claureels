@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { urlOut } from "../api";
-import { LogPanel } from "../components/LogPanel";
+import { LogPanel } from "../components/ui/LogPanel";
 import { Button, Card, Input } from "../components/ui";
 import { useJob } from "../hooks/useJob";
 import type { PasoProps } from "./types";

@@ -3,8 +3,8 @@ import type { Cue } from "../../../src/template/types";
 import type { ReelJson } from "../../../src/template/reelSpec";
 import { parseSrt, stringifySrt } from "../../../src/template/srt";
 import { api, type Detalle } from "../api";
-import { Button } from "../components/ui";
-import { PASOS, Stepper, type Estado, type Paso } from "../components/Stepper";
+import { Alert, Button, PageHeader } from "../components/ui";
+import { PASOS, Stepper, type Estado, type Paso } from "../components/ui/Stepper";
 import { IdeaStep } from "../steps/IdeaStep";
 import { GuionStep } from "../steps/GuionStep";
 import { DisenoStep } from "../steps/DisenoStep";
@@ -85,7 +85,7 @@ export const ReelEditor = ({ slug, paso }: { slug: string; paso: Paso }) => {
     }
   };
 
-  if (!guardado || !json) return error ? <p className="text-red-300">{error}</p> : <p className="text-muted">Cargando…</p>;
+  if (!guardado || !json) return error ? <Alert tone="danger">{error}</Alert> : <p className="text-sm text-text-muted">Cargando…</p>;
 
   const estados = estadosDe(json, cues, guardado);
   const ir = (p: Paso) => {
@@ -97,28 +97,27 @@ export const ReelEditor = ({ slug, paso }: { slug: string; paso: Paso }) => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <a href="#/" className="text-xs text-muted hover:text-caramel">← Reels</a>
-          <h1 className="text-2xl font-semibold">{slug}</h1>
-          <p className="text-sm text-muted">
-            {sucio ? <span className="text-amber-300">Cambios sin guardar</span> : "Todo guardado"}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          {mensaje && !sucio && <span className="text-sm text-emerald-300">{mensaje}</span>}
-          <Button disabled={!sucio} onClick={cargar}>
-            Descartar
-          </Button>
-          <Button variant="primary" disabled={!sucio} onClick={guardar}>
-            Guardar cambios
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        title={slug}
+        description={sucio ? <span className="font-medium text-warning">Cambios sin guardar</span> : "Todo guardado"}
+        actions={
+          <>
+            {mensaje && !sucio && <span className="text-sm text-success">{mensaje}</span>}
+            <Button disabled={!sucio} onClick={cargar}>
+              Descartar
+            </Button>
+            <Button variant="primary" disabled={!sucio} onClick={guardar}>
+              Guardar cambios
+            </Button>
+          </>
+        }
+      >
+        <a href="#/" className="mb-1 inline-block text-xs text-text-muted hover:text-accent">← Reels</a>
+      </PageHeader>
 
       <Stepper actual={paso} estados={estados} onIr={ir} />
 
-      {error && <pre className="whitespace-pre-wrap rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-200">{error}</pre>}
+      {error && <Alert tone="danger" className="whitespace-pre-wrap">{error}</Alert>}
 
       <div key={paso}>
         {paso === "idea" && <IdeaStep {...props} />}
@@ -128,7 +127,7 @@ export const ReelEditor = ({ slug, paso }: { slug: string; paso: Paso }) => {
         {paso === "render" && <RenderStep {...props} refrescar={refrescar} />}
       </div>
 
-      <nav className="flex items-center justify-between border-t border-white/10 pt-5">
+      <nav className="flex items-center justify-between border-t border-border pt-5">
         {anterior ? (
           <Button onClick={() => ir(anterior)}>← {PASOS.find((p) => p.id === anterior)!.titulo}</Button>
         ) : (

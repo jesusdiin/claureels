@@ -8,7 +8,10 @@ export const LogPanel = ({ lineas }: { lineas: string[] }) => {
   }, [lineas]);
   if (lineas.length === 0) return null;
   return (
-    <pre ref={ref} className="mt-4 max-h-64 overflow-auto rounded-lg bg-ink p-3 text-xs leading-relaxed text-cream/80">
+    <pre
+      ref={ref}
+      className="mt-4 max-h-64 overflow-auto rounded-lg border border-border bg-surface-alt p-3 font-mono text-xs leading-relaxed text-text-muted"
+    >
       {lineas.join("\n")}
     </pre>
   );

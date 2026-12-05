@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { ReelList } from "./views/ReelList";
 import { ReelEditor } from "./views/ReelEditor";
 import type { Paso } from "./components/Stepper";
+import { useTheme } from "./hooks/useTheme";
+import { ThemeToggle } from "./components/ui/ThemeToggle";
 
 // Enrutado con hash: #/ lista · #/reel/<slug>/<paso> editor por etapas
 const useHash = () => {
@@ -16,6 +18,7 @@ const useHash = () => {
 
 export const App = () => {
   const hash = useHash();
+  const { preferencia, cambiar } = useTheme();
   const m = hash.match(/^#\/reel\/([a-z0-9-]+)(?:\/(idea|guion|diseno|audio|render))?$/);
   return (
     <div className="min-h-screen">
@@ -24,7 +27,10 @@ export const App = () => {
           <a href="#/" className="font-semibold tracking-tight">
             Reels <span className="text-caramel">· Boba & Coffee</span>
           </a>
-          <span className="text-xs text-muted">Servidor local</span>
+          <div className="flex items-center gap-3">
+            <span className="text-xs text-muted">Servidor local</span>
+            <ThemeToggle valor={preferencia} onChange={cambiar} />
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-7xl px-6 py-8">

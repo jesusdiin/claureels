@@ -1,14 +1,66 @@
 @import "tailwindcss";
 
+/* Modo oscuro por clase en <html>. El script de index.html la aplica antes de pintar. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tokens semánticos: cada uno cambia con el modo, no con el color concreto. */
+:root {
+  color-scheme: light;
+  --surface: #ffffff;
+  --surface-alt: #f5f7fb;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: #dbeafe;
+  --success: #059669;
+  --warning: #b45309;
+  --danger: #dc2626;
+}
+
+.dark {
+  color-scheme: dark;
+  --surface: #0f172a;
+  --surface-alt: #111c33;
+  --border: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+  --accent-soft: #172554;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #f87171;
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body {
+  @apply bg-surface text-text antialiased;
+}
+
+/*
+ * Tokens viejos (café y caramelo). Se usan en las pantallas que aún no se han migrado;
+ * se retiran en los pasos 3 a 5, cuando no quede ninguna referencia.
+ */
 @theme {
   --color-ink: #2a1210;
   --color-wall: #3e241b;
   --color-caramel: #c98a5c;
   --color-cream: #f6ede6;
   --color-muted: #9c8b84;
-  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
-}
-
-body {
-  @apply bg-[#1d0e0b] text-cream antialiased;
 }

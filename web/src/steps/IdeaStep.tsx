@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { ReelJson } from "../../../src/template/reelSpec";
 import { parseSrt } from "../../../src/template/srt";
 import { api, type Propuesta } from "../api";
-import { Btn, Card } from "../components/ui";
+import { Button, Card } from "../components/ui";
 import type { PasoProps } from "./types";
 
 /**
@@ -48,10 +48,10 @@ export const IdeaStep = ({ slug, json, setJson, cues, setCues, ir }: PasoProps) 
         />
         <p className="mt-2 text-xs text-muted">Claude organiza la idea en gancho, dato, visual y cierre, y escribe el guion a partir de ella.</p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Btn variant="primary" disabled={!idea.trim() || cargando} onClick={generar}>
+          <Button variant="primary" disabled={!idea.trim() || cargando} onClick={generar}>
             {cargando ? "Generando guion… (puede tardar un minuto)" : propuesta ? "Generar otra propuesta" : "Generar guion con Claude"}
-          </Btn>
-          {cues.length > 0 && <Btn onClick={() => ir("guion")}>Ir al guion →</Btn>}
+          </Button>
+          {cues.length > 0 && <Button onClick={() => ir("guion")}>Ir al guion →</Button>}
         </div>
         {error && <p className="mt-3 whitespace-pre-wrap rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-200">{error}</p>}
       </Card>
@@ -95,9 +95,9 @@ export const IdeaStep = ({ slug, json, setJson, cues, setCues, ir }: PasoProps) 
               <pre className="max-h-72 overflow-auto whitespace-pre-wrap rounded-lg bg-ink/80 p-3 text-xs text-cream/90">{propuesta.srt}</pre>
             )}
             <div className="flex flex-wrap items-center gap-3">
-              <Btn variant="primary" disabled={!propuesta.ok || !propuesta.json} onClick={() => usar(propuesta)}>
+              <Button variant="primary" disabled={!propuesta.ok || !propuesta.json} onClick={() => usar(propuesta)}>
                 Usar este guion
-              </Btn>
+              </Button>
               {usada && <span className="text-sm text-emerald-300">✓ Cargado en el editor. Revísalo en Guion y pulsa Guardar cambios.</span>}
             </div>
             {cues.length > 0 && !usada && (

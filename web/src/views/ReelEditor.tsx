@@ -3,7 +3,7 @@ import type { Cue } from "../../../src/template/types";
 import type { ReelJson } from "../../../src/template/reelSpec";
 import { parseSrt, stringifySrt } from "../../../src/template/srt";
 import { api, type Detalle } from "../api";
-import { Btn } from "../components/ui";
+import { Button } from "../components/ui";
 import { PASOS, Stepper, type Estado, type Paso } from "../components/Stepper";
 import { IdeaStep } from "../steps/IdeaStep";
 import { GuionStep } from "../steps/GuionStep";
@@ -107,12 +107,12 @@ export const ReelEditor = ({ slug, paso }: { slug: string; paso: Paso }) => {
         </div>
         <div className="flex items-center gap-2">
           {mensaje && !sucio && <span className="text-sm text-emerald-300">{mensaje}</span>}
-          <Btn disabled={!sucio} onClick={cargar}>
+          <Button disabled={!sucio} onClick={cargar}>
             Descartar
-          </Btn>
-          <Btn variant="primary" disabled={!sucio} onClick={guardar}>
+          </Button>
+          <Button variant="primary" disabled={!sucio} onClick={guardar}>
             Guardar cambios
-          </Btn>
+          </Button>
         </div>
       </div>
 
@@ -130,14 +130,14 @@ export const ReelEditor = ({ slug, paso }: { slug: string; paso: Paso }) => {
 
       <nav className="flex items-center justify-between border-t border-white/10 pt-5">
         {anterior ? (
-          <Btn onClick={() => ir(anterior)}>← {PASOS.find((p) => p.id === anterior)!.titulo}</Btn>
+          <Button onClick={() => ir(anterior)}>← {PASOS.find((p) => p.id === anterior)!.titulo}</Button>
         ) : (
           <span />
         )}
         {siguiente && (
-          <Btn variant="primary" onClick={() => ir(siguiente)}>
+          <Button variant="primary" onClick={() => ir(siguiente)}>
             {PASOS.find((p) => p.id === siguiente)!.titulo} →
-          </Btn>
+          </Button>
         )}
       </nav>
     </div>

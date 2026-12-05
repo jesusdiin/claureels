@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { urlOut } from "../api";
 import { LogPanel } from "../components/LogPanel";
-import { Btn, Card, Input } from "../components/ui";
+import { Button, Card, Input } from "../components/ui";
 import { useJob } from "../hooks/useJob";
 import type { PasoProps } from "./types";
 
@@ -38,9 +38,9 @@ export const RenderStep = ({ slug, detalle, sucio, json, refrescar }: PasoProps 
               <span className="mb-1 block">Segundo</span>
               <Input type="number" min={0} step="0.5" value={seg} onChange={(e) => setSeg(Number(e.target.value))} className="w-24" />
             </label>
-            <Btn disabled={sucio || ocupado} onClick={() => foto.lanzar(slug, "still", seg)}>
+            <Button disabled={sucio || ocupado} onClick={() => foto.lanzar(slug, "still", seg)}>
               {foto.ocupado ? "Generando…" : "Generar fotograma"}
-            </Btn>
+            </Button>
           </div>
           {foto.error && <p className="mt-3 text-sm text-red-300">{foto.error}</p>}
           <LogPanel lineas={foto.lineas} />
@@ -49,9 +49,9 @@ export const RenderStep = ({ slug, detalle, sucio, json, refrescar }: PasoProps 
         <Card title="Render final">
           {sucio && <p className="mb-3 text-xs text-amber-200">Guarda los cambios antes de renderizar.</p>}
           {vozDesfasada && <p className="mb-3 text-xs text-amber-200">La voz no está al día con el guion. Vuelve al paso Audio antes de renderizar.</p>}
-          <Btn variant="primary" disabled={sucio || ocupado} onClick={() => render.lanzar(slug, "render")}>
+          <Button variant="primary" disabled={sucio || ocupado} onClick={() => render.lanzar(slug, "render")}>
             {render.ocupado ? "Renderizando… (puede tardar varios minutos)" : "Renderizar MP4 · 1080×1920"}
-          </Btn>
+          </Button>
           {render.error && <p className="mt-3 text-sm text-red-300">{render.error}</p>}
           <LogPanel lineas={render.lineas} />
         </Card>

@@ -1,5 +1,5 @@
 import type { ReelJson } from "../../../../src/template/reelSpec";
-import { Btn, Card, Field, Input } from "../ui";
+import { Button, Card, Field, Input } from "../ui";
 import { TimeField } from "./TimeField";
 import type { Label, SetCampo } from "./types";
 
@@ -8,7 +8,7 @@ export const EtiquetasCard = ({ json, frases, set }: { json: ReelJson; frases: n
   return (
     <Card
       title="Etiquetas de datos"
-      aside={<Btn onClick={() => set("labels", [...json.labels, { at: { cue: 1, offset: 0 }, dur: 2, text: "Etiqueta:", value: "" }])}>+ Etiqueta</Btn>}
+      aside={<Button onClick={() => set("labels", [...json.labels, { at: { cue: 1, offset: 0 }, dur: 2, text: "Etiqueta:", value: "" }])}>+ Etiqueta</Button>}
     >
       {json.labels.length === 0 && <p className="text-sm text-muted">Sin etiquetas.</p>}
       <div className="space-y-3">
@@ -21,9 +21,9 @@ export const EtiquetasCard = ({ json, frases, set }: { json: ReelJson; frases: n
               <Input value={l.value ?? ""} onChange={(e) => setLabel(i, { value: e.target.value })} />
             </Field>
             <div className="flex items-end">
-              <Btn variant="danger" onClick={() => set("labels", json.labels.filter((_, k) => k !== i))}>
+              <Button variant="danger" onClick={() => set("labels", json.labels.filter((_, k) => k !== i))}>
                 Quitar
-              </Btn>
+              </Button>
             </div>
             <div className="sm:col-span-2">
               <TimeField label="Aparece en" value={l.at} frases={frases} onChange={(v) => setLabel(i, { at: v })} />

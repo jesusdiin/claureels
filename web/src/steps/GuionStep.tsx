@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { GuionEditor } from "../components/GuionEditor";
 import { LogPanel } from "../components/LogPanel";
-import { Btn, Card } from "../components/ui";
+import { Button, Card } from "../components/ui";
 import { useJob } from "../hooks/useJob";
 import type { PasoProps } from "./types";
 
@@ -64,12 +64,12 @@ export const GuionStep = ({ slug, detalle, json, setJson, cues, setCues, ir, rec
         />
         {cues.length > 0 && (
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <Btn variant="primary" disabled={sucio || job.ocupado} onClick={() => job.lanzar(slug, "ilustrar")}>
+            <Button variant="primary" disabled={sucio || job.ocupado} onClick={() => job.lanzar(slug, "ilustrar")}>
               {job.ocupado ? "Generando imágenes…" : "Generar imágenes de todas las frases"}
-            </Btn>
-            <Btn disabled={sucio || job.ocupado || !detalle.ilustraciones.every(Boolean)} title={!detalle.ilustraciones.every(Boolean) ? "Primero genera todas las imágenes" : undefined} onClick={() => job.lanzar(slug, "mover")}>
+            </Button>
+            <Button disabled={sucio || job.ocupado || !detalle.ilustraciones.every(Boolean)} title={!detalle.ilustraciones.every(Boolean) ? "Primero genera todas las imágenes" : undefined} onClick={() => job.lanzar(slug, "mover")}>
               Generar movimiento de todas las frases
-            </Btn>
+            </Button>
             {sucio && <span className="text-xs text-amber-200">Guarda o descarta los cambios antes de generar imágenes.</span>}
             <button className="ml-auto text-sm text-caramel hover:underline" onClick={() => ir("diseno")}>
               Siguiente: diseño →

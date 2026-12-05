@@ -1,7 +1,7 @@
 import type { Cue } from "../../../src/template/types";
 import { MOTIVO_NAMES } from "../screens";
 import { urlPublic } from "../api";
-import { Btn, Input, Select } from "./ui";
+import { Button, Input, Select } from "./ui";
 
 export type MotivoFrase = { cue: number; motivo: string; descripcion?: string };
 const palabras = (t: string) => t.trim().split(/\s+/).filter(Boolean).length;
@@ -104,29 +104,29 @@ export const GuionEditor = ({
                 ) : (
                   <p className="text-[11px] text-muted">Sin imagen todavía.</p>
                 )}
-                <Btn className="w-full px-2 text-xs" disabled={ocupado || sucio || !c.text.trim()} title={sucio ? "Guarda los cambios antes" : undefined} onClick={() => onIlustrar(i + 1)}>
+                <Button className="w-full px-2 text-xs" disabled={ocupado || sucio || !c.text.trim()} title={sucio ? "Guarda los cambios antes" : undefined} onClick={() => onIlustrar(i + 1)}>
                   {ocupado ? "Generando…" : ilustraciones[i] ? "Regenerar imagen" : "Generar imagen"}
-                </Btn>
+                </Button>
                 {onMover && (
                   <>
                     <p className="text-[11px] text-muted">{movimientos[i] ? "Movimiento: listo" : "Movimiento: pendiente"}</p>
-                    <Btn className="w-full px-2 text-xs" disabled={ocupado || sucio || !ilustraciones[i]} title={sucio ? "Guarda los cambios antes" : undefined} onClick={() => onMover(i + 1)}>
+                    <Button className="w-full px-2 text-xs" disabled={ocupado || sucio || !ilustraciones[i]} title={sucio ? "Guarda los cambios antes" : undefined} onClick={() => onMover(i + 1)}>
                       {movimientos[i] ? "Regenerar movimiento" : "Generar movimiento"}
-                    </Btn>
+                    </Button>
                   </>
                 )}
               </div>
             )}
             </div>
             <div className="flex gap-1">
-              <Btn className="px-2" title="Agregar después" onClick={() => agregar(i)}>+</Btn>
-              <Btn className="px-2" variant="danger" title="Quitar" onClick={() => quitar(i)}>×</Btn>
+              <Button className="px-2" title="Agregar después" onClick={() => agregar(i)}>+</Button>
+              <Button className="px-2" variant="danger" title="Quitar" onClick={() => quitar(i)}>×</Button>
             </div>
           </div>
         );
       })}
       {cues.length === 0 && <p className="py-6 text-center text-sm text-muted">Sin frases todavía. Genera el guion en el paso Idea o agrega una frase.</p>}
-      <Btn onClick={() => agregar(cues.length - 1)}>+ Frase al final</Btn>
+      <Button onClick={() => agregar(cues.length - 1)}>+ Frase al final</Button>
     </div>
   );
 };

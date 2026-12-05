@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, type Resumen } from "../api";
-import { Badge, Btn, Card, Input } from "../components/ui";
+import { Badge, Button, Card, Input } from "../components/ui";
 
 export const ReelList = () => {
   const [reels, setReels] = useState<Resumen[] | null>(null);
@@ -42,9 +42,9 @@ export const ReelList = () => {
             className="w-44"
             onKeyDown={(e) => e.key === "Enter" && slug && crear()}
           />
-          <Btn variant="primary" disabled={!slug} onClick={crear}>
+          <Button variant="primary" disabled={!slug} onClick={crear}>
             Crear Reel
-          </Btn>
+          </Button>
         </div>
       </div>
 
@@ -61,8 +61,8 @@ export const ReelList = () => {
               </div>
               <p className="mt-1 text-sm text-muted">{r.frases} frases en el guion</p>
               <div className="mt-4 flex flex-wrap gap-2">
-                <Badge ok={r.tieneVoz}>Voz</Badge>
-                <Badge ok={r.tieneRender}>Render</Badge>
+                <Badge tone={r.tieneVoz ? "success" : "neutral"}>Voz</Badge>
+                <Badge tone={r.tieneRender ? "success" : "neutral"}>Render</Badge>
               </div>
             </Card>
           </a>

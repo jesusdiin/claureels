@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { urlPublic } from "../api";
 import { LogPanel } from "../components/LogPanel";
-import { Btn, Card } from "../components/ui";
+import { Button, Card } from "../components/ui";
 import { useJob } from "../hooks/useJob";
 import type { PasoProps } from "./types";
 
@@ -33,10 +33,10 @@ export const AudioStep = ({ slug, detalle, json, setJson, sucio, refrescar, ir }
         <p className={`text-sm ${aviso.tono}`}>{aviso.texto}</p>
         {sucio && <p className="mt-3 text-xs text-amber-200">Guarda los cambios del guion antes de generar la voz.</p>}
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Btn variant="primary" disabled={sucio || job.ocupado} onClick={() => job.lanzar(slug, "voz")}>
+          <Button variant="primary" disabled={sucio || job.ocupado} onClick={() => job.lanzar(slug, "voz")}>
             {job.ocupado ? "Generando voz…" : tieneVoz ? "Regenerar voz" : "Generar voz"}
-          </Btn>
-          <Btn onClick={() => ir("render")}>Siguiente: render →</Btn>
+          </Button>
+          <Button onClick={() => ir("render")}>Siguiente: render →</Button>
         </div>
         {job.error && <p className="mt-3 text-sm text-red-300">{job.error}</p>}
         <LogPanel lineas={job.lineas} />

@@ -61,7 +61,7 @@ export const GuionEditor = ({
 
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-[2.5rem_5rem_5rem_1fr_10rem_auto] gap-2 px-1 text-xs text-muted">
+      <div className="grid grid-cols-[2.5rem_5rem_5rem_1fr_10rem_auto] gap-2 px-1 text-xs text-text-muted">
         <span />
         <span>Inicio (s)</span>
         <span>Fin (s)</span>
@@ -74,12 +74,12 @@ export const GuionEditor = ({
         const motivo = motivos.find((m) => m.cue === i + 1)?.motivo ?? "";
         return (
           <div key={i} className="grid grid-cols-[2.5rem_5rem_5rem_1fr_10rem_auto] items-start gap-2">
-            <span className="pt-2 text-center text-xs text-muted">{i + 1}</span>
+            <span className="pt-2 text-center text-xs text-text-muted">{i + 1}</span>
             <Input type="number" step="0.1" value={c.start} onChange={(e) => set(i, { start: Number(e.target.value) })} aria-label={`inicio ${i + 1}`} />
             <Input type="number" step="0.1" value={c.end} onChange={(e) => set(i, { end: Number(e.target.value) })} aria-label={`fin ${i + 1}`} />
             <div>
               <Input value={c.text} onChange={(e) => set(i, { text: e.target.value })} aria-label={`texto ${i + 1}`} />
-              {pps > 3 && <p className="mt-0.5 text-[11px] text-red-300">{pps.toFixed(1)} palabras/s: amplía el tiempo o acorta la frase</p>}
+              {pps > 3 && <p className="mt-0.5 text-[11px] text-danger">{pps.toFixed(1)} palabras/s: amplía el tiempo o acorta la frase</p>}
             </div>
             <div>
             <Select value={motivo} onChange={(e) => fijarMotivo(i, e.target.value)} aria-label={`motivo ${i + 1}`}>
@@ -91,7 +91,7 @@ export const GuionEditor = ({
               ))}
             </Select>
             {motivos.find((m) => m.cue === i + 1)?.descripcion && (
-              <p className="mt-0.5 text-[11px] leading-snug text-muted">{motivos.find((m) => m.cue === i + 1)?.descripcion}</p>
+              <p className="mt-0.5 text-[11px] leading-snug text-text-muted">{motivos.find((m) => m.cue === i + 1)?.descripcion}</p>
             )}
             {slug && onIlustrar && (
               <div className="mt-2 space-y-1">
@@ -99,17 +99,17 @@ export const GuionEditor = ({
                   <img
                     src={`${urlPublic(`${slug}/escenas/${svgs[i] ?? String(i + 1).padStart(2, "0")}.svg`)}?v=${version}`}
                     alt={`ilustración de la frase ${i + 1}`}
-                    className="h-24 w-full rounded bg-ink object-contain"
+                    className="h-24 w-full rounded bg-surface-alt object-contain"
                   />
                 ) : (
-                  <p className="text-[11px] text-muted">Sin imagen todavía.</p>
+                  <p className="text-[11px] text-text-muted">Sin imagen todavía.</p>
                 )}
                 <Button className="w-full px-2 text-xs" disabled={ocupado || sucio || !c.text.trim()} title={sucio ? "Guarda los cambios antes" : undefined} onClick={() => onIlustrar(i + 1)}>
                   {ocupado ? "Generando…" : ilustraciones[i] ? "Regenerar imagen" : "Generar imagen"}
                 </Button>
                 {onMover && (
                   <>
-                    <p className="text-[11px] text-muted">{movimientos[i] ? "Movimiento: listo" : "Movimiento: pendiente"}</p>
+                    <p className="text-[11px] text-text-muted">{movimientos[i] ? "Movimiento: listo" : "Movimiento: pendiente"}</p>
                     <Button className="w-full px-2 text-xs" disabled={ocupado || sucio || !ilustraciones[i]} title={sucio ? "Guarda los cambios antes" : undefined} onClick={() => onMover(i + 1)}>
                       {movimientos[i] ? "Regenerar movimiento" : "Generar movimiento"}
                     </Button>
@@ -125,7 +125,7 @@ export const GuionEditor = ({
           </div>
         );
       })}
-      {cues.length === 0 && <p className="py-6 text-center text-sm text-muted">Sin frases todavía. Genera el guion en el paso Idea o agrega una frase.</p>}
+      {cues.length === 0 && <p className="py-6 text-center text-sm text-text-muted">Sin frases todavía. Genera el guion en el paso Idea o agrega una frase.</p>}
       <Button onClick={() => agregar(cues.length - 1)}>+ Frase al final</Button>
     </div>
   );

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { GuionEditor } from "../components/GuionEditor";
 import { LogPanel } from "../components/ui/LogPanel";
-import { Button, Card } from "../components/ui";
+import { Alert, Button, Card } from "../components/ui";
 import { useJob } from "../hooks/useJob";
 import type { PasoProps } from "./types";
 
@@ -24,25 +24,24 @@ export const GuionStep = ({ slug, detalle, json, setJson, cues, setCues, ir, rec
   return (
     <>
       {problemas.length > 0 && (
-        <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-200">
-          <p className="mb-1 font-medium">Este guion no se puede renderizar todavía:</p>
+        <Alert tone="danger" title="Este guion no se puede renderizar todavía:" className="mb-4">
           <ul className="list-disc space-y-1 pl-5">
             {problemas.map((p) => (
               <li key={p}>{p}</li>
             ))}
           </ul>
-          <button className="mt-2 text-caramel hover:underline" onClick={() => ir("idea")}>Generar un guion nuevo desde la idea →</button>
-        </div>
+          <button className="mt-2 font-medium text-accent hover:underline" onClick={() => ir("idea")}>Generar un guion nuevo desde la idea →</button>
+        </Alert>
       )}
       <Card
         title="Frases del guion"
         aside={
-          <span className={`text-xs ${fuera ? "text-amber-300" : "text-muted"}`}>
+          <span className={`text-xs ${fuera ? "text-warning" : "text-text-muted"}`}>
             {cues.length} frases · {duracion.toFixed(1)} s{fuera ? " · objetivo 30–40 s" : ""}
           </span>
         }
       >
-        <p className="mb-4 text-xs text-muted">
+        <p className="mb-4 text-xs text-text-muted">
           Cada frase genera su propia ilustración a partir de su texto. Si cambias un tiempo, la imagen sigue a su frase.
         </p>
         <GuionEditor
@@ -70,13 +69,13 @@ export const GuionStep = ({ slug, detalle, json, setJson, cues, setCues, ir, rec
             <Button disabled={sucio || job.ocupado || !detalle.ilustraciones.every(Boolean)} title={!detalle.ilustraciones.every(Boolean) ? "Primero genera todas las imágenes" : undefined} onClick={() => job.lanzar(slug, "mover")}>
               Generar movimiento de todas las frases
             </Button>
-            {sucio && <span className="text-xs text-amber-200">Guarda o descarta los cambios antes de generar imágenes.</span>}
-            <button className="ml-auto text-sm text-caramel hover:underline" onClick={() => ir("diseno")}>
+            {sucio && <span className="text-xs text-warning">Guarda o descarta los cambios antes de generar imágenes.</span>}
+            <button className="ml-auto text-sm text-accent hover:underline" onClick={() => ir("diseno")}>
               Siguiente: diseño →
             </button>
           </div>
         )}
-        {job.error && <p className="mt-3 text-sm text-red-300">{job.error}</p>}
+        {job.error && <p className="mt-3 text-sm text-danger">{job.error}</p>}
         <LogPanel lineas={job.lineas} />
       </Card>
     </>

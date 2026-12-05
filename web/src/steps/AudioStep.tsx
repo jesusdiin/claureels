@@ -6,10 +6,10 @@ import { useJob } from "../hooks/useJob";
 import type { PasoProps } from "./types";
 
 const AVISO = {
-  none: { tono: "text-muted", texto: "Aún no hay voz. Se genera con ElevenLabs a partir del guion." },
-  ok: { tono: "text-emerald-300", texto: "✓ La voz está al día con el guion actual." },
-  stale: { tono: "text-amber-300", texto: "⚠ El guion cambió después de generar la voz. Genera de nuevo para que coincidan." },
-  unknown: { tono: "text-amber-300", texto: "Hay una voz sin registro del guion. Genérala de nuevo para registrarla." },
+  none: { tono: "text-text-muted", texto: "Aún no hay voz. Se genera con ElevenLabs a partir del guion." },
+  ok: { tono: "text-success", texto: "✓ La voz está al día con el guion actual." },
+  stale: { tono: "text-warning", texto: "⚠ El guion cambió después de generar la voz. Genera de nuevo para que coincidan." },
+  unknown: { tono: "text-warning", texto: "Hay una voz sin registro del guion. Genérala de nuevo para registrarla." },
 } as const;
 
 /** Paso 4: la voz en off. Se genera del guion guardado y se marca si queda desactualizada. */
@@ -31,14 +31,14 @@ export const AudioStep = ({ slug, detalle, json, setJson, sucio, refrescar, ir }
     <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
       <Card title="Voz en off">
         <p className={`text-sm ${aviso.tono}`}>{aviso.texto}</p>
-        {sucio && <p className="mt-3 text-xs text-amber-200">Guarda los cambios del guion antes de generar la voz.</p>}
+        {sucio && <p className="mt-3 text-xs text-warning">Guarda los cambios del guion antes de generar la voz.</p>}
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Button variant="primary" disabled={sucio || job.ocupado} onClick={() => job.lanzar(slug, "voz")}>
             {job.ocupado ? "Generando voz…" : tieneVoz ? "Regenerar voz" : "Generar voz"}
           </Button>
           <Button onClick={() => ir("render")}>Siguiente: render →</Button>
         </div>
-        {job.error && <p className="mt-3 text-sm text-red-300">{job.error}</p>}
+        {job.error && <p className="mt-3 text-sm text-danger">{job.error}</p>}
         <LogPanel lineas={job.lineas} />
       </Card>
 
@@ -46,7 +46,7 @@ export const AudioStep = ({ slug, detalle, json, setJson, sucio, refrescar, ir }
         {tieneVoz ? (
           <audio key={version} controls className="w-full" src={`${urlPublic(`${slug}/voz.mp3`)}?v=${version}`} />
         ) : (
-          <p className="text-sm text-muted">Cuando generes la voz podrás escucharla aquí.</p>
+          <p className="text-sm text-text-muted">Cuando generes la voz podrás escucharla aquí.</p>
         )}
         <label className="mt-6 flex items-start gap-3 text-sm">
           <input
@@ -57,7 +57,7 @@ export const AudioStep = ({ slug, detalle, json, setJson, sucio, refrescar, ir }
           />
           <span>
             Usar la voz en off en el video
-            <span className="block text-xs text-muted">Con voz, la música baja sola. Se aplica al guardar.</span>
+            <span className="block text-xs text-text-muted">Con voz, la música baja sola. Se aplica al guardar.</span>
           </span>
         </label>
       </Card>

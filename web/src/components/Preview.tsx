@@ -6,6 +6,7 @@ import { ReelTemplate } from "../../../src/template/ReelTemplate";
 import { FPS, W, H } from "../../../src/theme";
 import { stringifySrt } from "../../../src/template/srt";
 import type { Cue } from "../../../src/template/types";
+import { Alert } from "./ui";
 
 /** Reproduce el Reel con el mismo ReelTemplate que el render, usando el borrador (sin guardar). */
 export const Preview = ({ slug, json, cues }: { slug: string; json: ReelJson; cues: Cue[] }) => {
@@ -19,8 +20,10 @@ export const Preview = ({ slug, json, cues }: { slug: string; json: ReelJson; cu
 
   if ("error" in resultado) {
     return (
-      <div className="flex aspect-[9/16] items-center justify-center rounded-xl border border-red-500/30 bg-red-500/5 p-4 text-center text-sm text-red-200">
-        {resultado.error}
+      <div className="flex aspect-[9/16] items-center justify-center">
+        <Alert tone="danger" className="text-center">
+          {resultado.error}
+        </Alert>
       </div>
     );
   }

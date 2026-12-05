@@ -53,14 +53,9 @@ body {
   @apply bg-surface text-text antialiased;
 }
 
-/*
- * Tokens viejos (café y caramelo). Se usan en las pantallas que aún no se han migrado;
- * se retiran en los pasos 3 a 5, cuando no quede ninguna referencia.
- */
-@theme {
-  --color-ink: #2a1210;
-  --color-wall: #3e241b;
-  --color-caramel: #c98a5c;
-  --color-cream: #f6ede6;
-  --color-muted: #9c8b84;
+/* Casillas y radios toman el acento del tema. */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent);
 }
+

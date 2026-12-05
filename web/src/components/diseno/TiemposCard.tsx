@@ -5,7 +5,7 @@ import type { SetCampo } from "./types";
 
 export const TiemposCard = ({ json, frases, set }: { json: ReelJson; frases: number; set: SetCampo }) => (
   <Card title="Tiempos clave">
-    <p className="mb-4 text-xs text-muted">
+    <p className="mb-4 text-xs text-text-muted">
       Puedes poner segundos fijos o anclarlos a una frase (la frase y un desfase en segundos). Las anclas siguen al guion.
     </p>
     <div className="grid gap-4 sm:grid-cols-3">

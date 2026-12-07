@@ -28,4 +28,4 @@ export type Propuesta = {
   json: Partial<ReelJson> | null;
 };
 /** Procesos que lanzan un trabajo en el servidor (con log en vivo). */
-export type Etapa = "voz" | "still" | "render" | "ilustrar" | "mover";
+export type Etapa = "voz" | "still" | "render" | "describir" | "ilustrar" | "mover";

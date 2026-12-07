@@ -6,7 +6,7 @@ import { Alert, Button, Card, Textarea } from "../components/ui";
 import type { PasoProps } from "./types";
 
 /**
- * Paso 1: la idea, en un solo texto. Claude escribe el guion completo a partir de ella (8–10 frases, 30–40 s).
+ * Paso 1: la idea, en un solo texto. Claude escribe el guion completo a partir de ella (8–24 frases, 30–90 s, según la idea).
  * Nada se carga al editor hasta que el usuario lo acepta.
  */
 export const IdeaStep = ({ slug, json, setJson, cues, setCues, ir }: PasoProps) => {

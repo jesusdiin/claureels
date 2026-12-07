@@ -1,4 +1,4 @@
-import { generarGuion, ilustrarFrase, ilustrarTodas, moverFrase, moverTodas, render, still, voz } from "../../../pipeline/index.mjs";
+import { describirEscenas, generarGuion, ilustrarFrase, ilustrarTodas, moverFrase, moverTodas, render, still, voz } from "../../../pipeline/index.mjs";
 import { HttpError } from "../../helpers/errores.mjs";
 import { slugDe } from "../../helpers/slug.mjs";
 import { crearJob } from "../../jobs/trabajos.mjs";
@@ -13,6 +13,16 @@ export const rutasProcesos = [
   ["POST", /^\/api\/reels\/([a-z0-9-]+)\/mover\/(\d+)$/, async ([, slug, n]) => {
     slugDe(slug);
     return { jobId: crearJob(`mover ${slug} #${n}`, (onLine) => moverFrase(slug, Number(n), { onLine })).id };
+  }],
+
+  // Describe con Claude Code la escena de cada frase (la guía del ilustrador).
+  ["POST", /^\/api\/reels\/([a-z0-9-]+)\/describir$/, async ([, slug]) => {
+    slugDe(slug);
+    return { jobId: crearJob(`describir ${slug}`, (onLine) => describirEscenas(slug, { onLine })).id };
+  }],
+  ["POST", /^\/api\/reels\/([a-z0-9-]+)\/describir\/(\d+)$/, async ([, slug, n]) => {
+    slugDe(slug);
+    return { jobId: crearJob(`describir ${slug} #${n}`, (onLine) => describirEscenas(slug, { n: Number(n), onLine })).id };
   }],
 
   // Ilustra las frases con Claude Code (un SVG por frase, al momento de pedirlo).

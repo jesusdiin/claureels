@@ -19,8 +19,9 @@ export const guardarIlustracion = (slug, n, svg) => {
   const motivos = (reel.motivos ?? []).slice();
   const i = motivos.findIndex((m) => m.cue === n);
   const titulo = tituloSvg(svg);
-  if (i >= 0) motivos[i] = { ...motivos[i], ilustracion, descripcion: titulo || motivos[i].descripcion };
-  else motivos.push({ cue: n, motivo: "origen", ilustracion, descripcion: titulo });
+  // la descripción de la escena la escribe el guion o el usuario; el <title> del SVG va aparte
+  if (i >= 0) motivos[i] = { ...motivos[i], ilustracion, titulo };
+  else motivos.push({ cue: n, motivo: "origen", ilustracion, titulo });
   guardarReel(slug, { ...reel, motivos: motivos.sort((a, b) => a.cue - b.cue) });
 };
 
@@ -28,8 +29,16 @@ export const guardarIlustracion = (slug, n, svg) => {
 export const ilustrarFrase = async (slug, n, { onLine = () => {} } = {}) => {
   const frase = parseFrasesSrt(leerGuion(slug))[n - 1];
   if (!frase) throw new Error(`El guion no tiene la frase ${n}`);
-  const idea = leerReel(slug).idea ?? "";
-  const plantilla = fs.readFileSync(PROMPT_ILUSTRAR, "utf8").replace("{{FRASE}}", frase).replace("{{IDEA}}", idea).replace("{{NUMERO}}", String(n));
+  const reel = leerReel(slug);
+  const escena = (k) => (reel.motivos ?? []).find((m) => m.cue === k)?.descripcion?.trim();
+  const plantilla = fs
+    .readFileSync(PROMPT_ILUSTRAR, "utf8")
+    .replace("{{FRASE}}", () => frase)
+    .replace("{{ESCENA}}", () => escena(n) || "(sin descripción: dedúcela de la frase, con un entorno y una luz concretos)")
+    .replace("{{ESCENA_ANTERIOR}}", () => escena(n - 1) || "(no hay)")
+    .replace("{{ESCENA_SIGUIENTE}}", () => escena(n + 1) || "(no hay)")
+    .replace("{{IDEA}}", () => reel.idea ?? "")
+    .replace("{{NUMERO}}", () => String(n));
   let errores = [];
   for (let intento = 1; intento <= 3; intento++) {
     const { code, stdout } = await correr("claude", ["-p", plantilla], { onLine });
@@ -49,7 +58,7 @@ export const ilustrarFrase = async (slug, n, { onLine = () => {} } = {}) => {
         movimiento = e.message;
         onLine(`⚠ frase ${n}: sin movimiento: ${e.message.split("\n")[0]}`);
       }
-      return { n, descripcion: tituloSvg(svg), movimiento };
+      return { n, titulo: tituloSvg(svg), movimiento };
     }
     onLine(`… frase ${n}, intento ${intento} no pasó: ${errores.join("; ")}`);
   }

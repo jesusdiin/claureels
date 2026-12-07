@@ -4,6 +4,7 @@ import { crearReel, guardarGuion, guardarReel, leerReel } from "../pipeline/repo
 import { generarGuion } from "../pipeline/services/guion.mjs";
 import { moverFrase, moverTodas } from "../pipeline/services/movimiento.mjs";
 import { ilustrarFrase, ilustrarTodas } from "../pipeline/services/ilustracion.mjs";
+import { describirEscenas } from "../pipeline/services/escenas.mjs";
 import { voz } from "../pipeline/services/voz.mjs";
 import { sincronizar } from "../pipeline/repository/registro.mjs";
 import { render, still } from "../pipeline/services/render.mjs";
@@ -42,9 +43,13 @@ export const cli = async (cmd, a, b) => {
       if (b) return moverFrase(a, Number(b), { onLine: log }).then((r) => log(`✓ frase ${r.n}: ${r.lineas} líneas de movimiento`));
       return moverTodas(a, { onLine: log }).then((r) => log(`✓ ${r.total} frases con movimiento`));
     }
+    case "describir": {
+      need(a);
+      return describirEscenas(a, { n: b ? Number(b) : undefined, onLine: log }).then((r) => log(`✓ ${r.total} escena(s) descritas en reels/${a}/reel.json`));
+    }
     case "ilustrar": {
       need(a);
-      if (b) return ilustrarFrase(a, Number(b), { onLine: log }).then((r) => log(`✓ frase ${r.n}: ${r.descripcion}`));
+      if (b) return ilustrarFrase(a, Number(b), { onLine: log }).then((r) => log(`✓ frase ${r.n}: ${r.titulo}`));
       return ilustrarTodas(a, { onLine: log }).then((r) => log(`✓ ${r.total} frases ilustradas en public/${a}/escenas/`));
     }
     case "voz": need(a); return voz(a, { onLine: log });
@@ -53,7 +58,7 @@ export const cli = async (cmd, a, b) => {
     case "render": need(a); return render(a, { onLine: log });
     case "todo": need(a); await voz(a, { onLine: log }); return render(a, { onLine: log });
     default:
-      log("Uso: node scripts/reel.mjs <new|guion|voz|sync|still|render|todo> <slug> [...]");
+      log("Uso: node scripts/reel.mjs <new|guion|describir|ilustrar|mover|voz|sync|still|render|todo> <slug> [...]");
       if (cmd) process.exitCode = 1;
   }
 };

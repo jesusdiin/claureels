@@ -6,7 +6,9 @@ import { revisarTono } from "../validators/tono.mjs";
 import { revisarOriginalidad } from "../validators/originalidad.mjs";
 import { revisarVariedad } from "../validators/variedad.mjs";
 import { srtTime } from "../helpers/srt.mjs";
-import { PROMPT } from "../utils/paths.mjs";
+import { MAX_FRASES, MAX_SEG, MIN_FRASES, MIN_SEG } from "../helpers/duracion.mjs";
+import { PROMPT, PROMPT_REGLAS_ESCENA } from "../utils/paths.mjs";
+import { avisosDescripcion } from "../validators/escena.mjs";
 import { correr } from "../utils/proceso.mjs";
 export const interpretarGuion = (texto, { excluir } = {}) => {
   const ini = texto.indexOf("{"), fin = texto.lastIndexOf("}");
@@ -18,7 +20,7 @@ export const interpretarGuion = (texto, { excluir } = {}) => {
   }
   const errores = [];
   const frases = Array.isArray(datos.frases) ? datos.frases : [];
-  if (frases.length < 8 || frases.length > 10) errores.push(`Tiene ${frases.length} frases; deben ser entre 8 y 10`);
+  if (frases.length < MIN_FRASES || frases.length > MAX_FRASES) errores.push(`Tiene ${frases.length} frases; deben ser entre ${MIN_FRASES} y ${MAX_FRASES}`);
   frases.forEach((f, i) => {
     if (!f?.texto?.trim()) errores.push(`Frase ${i + 1}: sin texto`);
     if (!(f?.segundos >= 2 && f?.segundos <= 5.5)) errores.push(`Frase ${i + 1}: segundos debe estar entre 2 y 5.5`);
@@ -35,9 +37,10 @@ export const interpretarGuion = (texto, { excluir } = {}) => {
     return { start, end, text: String(f?.texto ?? "").trim() };
   });
   const total = cues.length ? cues[cues.length - 1].end : 0;
-  if (total < 30 || total > 40) errores.push(`Dura ${total.toFixed(1)} s con las pausas; debe quedar entre 30 y 40 s`);
+  if (total < MIN_SEG || total > MAX_SEG) errores.push(`Dura ${total.toFixed(1)} s con las pausas; debe quedar entre ${MIN_SEG} y ${MAX_SEG} s`);
   errores.push(...revisarTono([datos.titulo, ...frases.map((f) => f?.texto)]));
   const orig = revisarOriginalidad(frases.map((f) => f?.texto), excluir);
+  const avisosEscena = avisosDescripcion(frases.map((f) => f?.descripcion));
   errores.push(...orig.bloqueos);
   errores.push(...revisarVariedad(frases.map((f) => ({ motivo: f?.motivo, objeto: f?.objeto }))));
 
@@ -58,7 +61,7 @@ export const interpretarGuion = (texto, { excluir } = {}) => {
   return {
     ok: errores.length === 0,
     errores,
-    avisos: orig.avisos,
+    avisos: [...orig.avisos, ...avisosEscena],
     srt,
     cues: cues.length,
     titulo: datos.titulo ?? "",
@@ -74,7 +77,8 @@ export const generarGuion = async (idea, { onLine, excluir } = {}) => {
     .readFileSync(PROMPT, "utf8")
     .replace("{{IDEA}}", String(idea).trim())
     .replace("{{ESCENAS}}", ESCENA_NAMES.join(", "))
-    .replace("{{OBJETOS}}", OBJETO_NAMES.join(", "));
+    .replace("{{OBJETOS}}", OBJETO_NAMES.join(", "))
+    .replace("{{REGLAS_ESCENA}}", fs.readFileSync(PROMPT_REGLAS_ESCENA, "utf8").trim());
   const { code, stdout } = await correr("claude", ["-p", plantilla], { onLine });
   if (code !== 0) throw new Error(`claude -p terminó con código ${code}`);
   return interpretarGuion(stdout, { excluir });

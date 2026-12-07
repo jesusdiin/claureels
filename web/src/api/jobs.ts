@@ -1,12 +1,12 @@
 import { req } from "./http";
 import type { Etapa } from "./types";
 
-/** Lanza un proceso del servidor (voz, still, render, ilustrar, mover). Devuelve el id del trabajo. */
+/** Lanza un proceso del servidor (voz, still, render, describir, ilustrar, mover). Devuelve el id del trabajo. */
 export const jobsApi = {
   lanzar: (slug: string, etapa: Etapa, seg?: number) =>
     req<{ jobId: string }>(
       "POST",
-      (etapa === "ilustrar" || etapa === "mover") && seg !== undefined ? `/api/reels/${slug}/${etapa}/${seg}` : `/api/reels/${slug}/${etapa}`,
+      (etapa === "describir" || etapa === "ilustrar" || etapa === "mover") && seg !== undefined ? `/api/reels/${slug}/${etapa}/${seg}` : `/api/reels/${slug}/${etapa}`,
       seg !== undefined ? { seg } : {},
     ),
 };

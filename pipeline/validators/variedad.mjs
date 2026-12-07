@@ -1,4 +1,5 @@
 import { ESCENA_NAMES } from "../helpers/catalogo.mjs";
+import { FRASES_GUION_LARGO } from "../helpers/duracion.mjs";
 /** items: [{ motivo, objeto }] en orden. Solo aplica a escenas de la marca. */
 export const revisarVariedad = (items) => {
   const errores = [];
@@ -11,8 +12,10 @@ export const revisarVariedad = (items) => {
   const propias = items.filter((it) => esEscena(it.motivo));
   const conteo = {};
   propias.forEach((it) => (conteo[it.motivo] = (conteo[it.motivo] ?? 0) + 1));
-  for (const [e, n] of Object.entries(conteo)) if (n > 2) errores.push(`La escena "${e}" aparece ${n} veces; máximo 2 por video.`);
-  const minimo = Math.ceil(propias.length * 0.6);
+  // guiones largos: hay 10 escenas, así que pueden repetirse una vez más
+  const maxUsos = items.length >= FRASES_GUION_LARGO ? 3 : 2;
+  for (const [e, n] of Object.entries(conteo)) if (n > maxUsos) errores.push(`La escena "${e}" aparece ${n} veces; máximo ${maxUsos} por video.`);
+  const minimo = Math.min(Math.ceil(propias.length * 0.6), ESCENA_NAMES.length);
   if (propias.length >= 6 && Object.keys(conteo).length < minimo)
     errores.push(`Solo ${Object.keys(conteo).length} escenas distintas; con ${propias.length} frases hacen falta al menos ${minimo}.`);
   return errores;

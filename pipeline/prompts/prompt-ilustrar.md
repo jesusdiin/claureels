@@ -3,7 +3,14 @@ Eres ilustrador de vectores para un video vertical de contenido orgánico sobre 
 FRASE (lo que se dice en el video, número {{NUMERO}}):
 {{FRASE}}
 
-CONTEXTO del video (solo para entender el tema; no dibujes nada que la frase no pida):
+ESCENA (lo que debe verse; es tu guía principal: respeta el protagonista, lo que hay alrededor, la luz y el encuadre):
+{{ESCENA}}
+
+ESCENA ANTERIOR y ESCENA SIGUIENTE (solo para continuidad: si la escena ocurre en el mismo lugar, conserva el lugar, la paleta y la luz; no dibujes lo que pasa en ellas):
+- Anterior: {{ESCENA_ANTERIOR}}
+- Siguiente: {{ESCENA_SIGUIENTE}}
+
+CONTEXTO del video (solo para entender el tema; no dibujes nada que ni la frase ni la escena pidan):
 {{IDEA}}
 
 Entrega un único SVG completo, y nada más: sin texto antes ni después, sin bloques de código.
@@ -21,6 +28,6 @@ Requisitos técnicos:
 - Sin texto escrito dentro de la ilustración (ni letras ni números).
 - Agrupado obligatorio: cada figura u objeto (animal, persona, planta, taza, libro, fruto) va dentro de UN solo <g> que contenga todas sus partes. No dejes partes de un objeto sueltas en el nivel superior. Fondos (cielo, colinas, campo) también van en grupos.
 - Nombre de cada objeto: cada grupo de figura u objeto lleva id="obj-<nombre>" en minúsculas y sin acentos (p. ej. obj-cabra-1, obj-pastor, obj-taza). Cada id es único. Los gradientes y clipPath NO usan el prefijo obj-.
-- Cada objeto con id="obj-…" debe ser visible y reconocible; no uses más de 8 objetos por imagen.
+- Cada objeto con id="obj-…" debe ser visible y reconocible; no uses más de 8 objetos por imagen. Los detalles del entorno que pide la escena (muebles, plantas al fondo, estantes, ventanas) van dentro de los grupos de fondo, sin id obj- propio.
 - Tipo de cada objeto: cada grupo obj-… lleva data-tipo con uno de estos valores: "animal" (cualquier animal), "persona", "planta" (árboles, arbustos, ramas, matas de café), "objeto" (taza, libro, fruto suelto, piedra), "luz" (sol, destello, brillo), "fondo" (cielo, colinas, campo) o "fx" (vapor, hojas que caen, partículas). Ejemplo: <g id="obj-cabra-1" data-tipo="animal">. El tipo decide cómo se mueve el objeto, así que elígelo con cuidado.
 - No uses data-anim: el movimiento no lo define la ilustración, sino el guion de movimiento de la frase.

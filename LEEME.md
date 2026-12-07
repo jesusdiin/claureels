@@ -11,6 +11,8 @@ Cada Reel es una carpeta en `reels/<slug>/`:
 
     npm run reel -- new <slug>                 # crea reels/<slug>/ con plantilla
     npm run reel:guion -- <slug> "<idea>"      # guion.srt con Claude Code (claude -p)
+    npm run reel -- describir <slug> [n]       # qué se ve en cada frase (guía del ilustrador)
+    npm run reel -- ilustrar <slug> [n]        # SVG de cada frase a partir de su escena
     npm run reel:voz -- <slug>                 # public/<slug>/voz.mp3 con ElevenLabs
     npm run reel:still -- <slug> 12            # fotograma PNG en out/ para revisar
     npm run reel:render -- <slug>              # → out/boba-reel-<slug>.mp4
@@ -47,6 +49,13 @@ Credenciales de ElevenLabs en `.env`: `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID
       motivos/                motivos del catálogo
 
 Regla: un archivo que pase de unas 200 líneas se divide por responsabilidad.
+
+## Duración
+
+Claude elige la duración según cuánta información trae la idea: un solo dato → 30–40 s (8–10 frases);
+varios datos o una historia con pasos → hasta 90 s (máximo 24 frases). Los límites están en
+`pipeline/helpers/duracion.mjs`. En guiones de 11 frases o más, cada escena puede repetirse 3 veces (si no, 2).
+`public/audio/musica-suave.wav` dura 92 s para cubrir el máximo (`python3 scripts/musica_suave.py public/audio/musica-suave.wav 92`).
 
 ## Tiempos sin números sueltos
 

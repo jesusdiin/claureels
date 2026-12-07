@@ -6,6 +6,7 @@ export type { BadgeTone } from "./Badge";
 export { Button } from "./Button";
 export type { ButtonSize, ButtonVariant } from "./Button";
 export { Card } from "./Card";
+export { Checkbox } from "./Checkbox";
 export { Field } from "./Field";
 export { Input, Select, Textarea } from "./Input";
 export { Spinner } from "./Spinner";

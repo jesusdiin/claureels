@@ -1,20 +1,24 @@
 import type { Cue } from "../../../src/template/types";
-import { MOTIVO_NAMES } from "../screens";
-import { urlPublic } from "../api";
-import { Button, Input, Select } from "./ui";
+import type { ReelJson } from "../../../src/template/reelSpec";
+import { cambiarDuracion, cambiarInicio, cambiarTexto, encimadas as calcularEncimadas, insertar, quitar } from "../lib/tiempos";
+import { Button } from "./ui";
+import { FraseFila } from "./guion/FraseFila";
+import { FraseMedia } from "./guion/FraseMedia";
+import { InsertarFrase } from "./guion/InsertarFrase";
+import { EscenaCampo } from "./guion/EscenaCampo";
 
-export type MotivoFrase = { cue: number; motivo: string; descripcion?: string };
-const palabras = (t: string) => t.trim().split(/\s+/).filter(Boolean).length;
-const redondea = (n: number) => Math.round(n * 100) / 100;
+export type MotivoFrase = NonNullable<ReelJson["motivos"]>[number];
 
 /**
- * Tabla de frases: tiempos, texto y motivo visual. Al agregar o quitar una frase, los motivos
- * siguen a su frase (se renumeran junto con ella).
+ * Lista de frases del guion. Los cambios de tiempo pasan por lib/tiempos: con `mover`, las frases
+ * siguientes se recorren solas. Los motivos siguen a su frase al insertar o quitar.
  */
 export const GuionEditor = ({
   cues,
   motivos,
   onChange,
+  mover,
+  resaltada = null,
   slug,
   ilustraciones = [],
   movimientos = [],
@@ -24,10 +28,13 @@ export const GuionEditor = ({
   sucio = false,
   onIlustrar,
   onMover,
+  onDescribir,
 }: {
   cues: Cue[];
   motivos: MotivoFrase[];
   onChange: (cues: Cue[], motivos: MotivoFrase[]) => void;
+  mover: boolean;
+  resaltada?: number | null;
   slug?: string;
   ilustraciones?: boolean[];
   movimientos?: boolean[];
@@ -37,96 +44,87 @@ export const GuionEditor = ({
   sucio?: boolean;
   onIlustrar?: (n: number) => void;
   onMover?: (n: number) => void;
+  onDescribir?: (n: number) => void;
 }) => {
-  const set = (i: number, patch: Partial<Cue>) => onChange(cues.map((c, k) => (k === i ? { ...c, ...patch } : c)), motivos);
-  const quitar = (i: number) =>
-    onChange(
-      cues.filter((_, k) => k !== i),
-      motivos.filter((m) => m.cue !== i + 1).map((m) => (m.cue > i + 1 ? { ...m, cue: m.cue - 1 } : m)),
-    );
-  const agregar = (i: number) => {
-    const prev = cues[i];
-    const start = prev ? redondea(prev.end + 0.2) : 0.2;
-    const nuevo: Cue = { start, end: redondea(start + 2.5), text: "" };
-    onChange(
-      [...cues.slice(0, i + 1), nuevo, ...cues.slice(i + 1)],
-      motivos.map((m) => (m.cue > i + 1 ? { ...m, cue: m.cue + 1 } : m)),
-    );
-  };
+  const encimadas = calcularEncimadas(cues);
+  const soloCues = (c: Cue[]) => onChange(c, motivos);
+  const aplicar = (e: { cues: Cue[]; motivos: MotivoFrase[] }) => onChange(e.cues, e.motivos);
   const fijarMotivo = (i: number, motivo: string) => {
     const cue = i + 1;
+    const previo = motivos.find((m) => m.cue === cue);
     const resto = motivos.filter((m) => m.cue !== cue);
-    onChange(cues, motivo ? [...resto, { cue, motivo }].sort((a, b) => a.cue - b.cue) : resto);
+    // conserva objeto, widget y descripción si solo cambia el motivo
+    onChange(cues, motivo ? [...resto, { ...previo, cue, motivo }].sort((a, b) => a.cue - b.cue) : resto);
   };
+  const fijarDescripcion = (i: number, descripcion: string) =>
+    onChange(cues, motivos.map((m) => (m.cue === i + 1 ? { ...m, descripcion } : m)));
+  const bloqueo = sucio ? "Guarda los cambios antes de generar" : undefined;
+
+  if (cues.length === 0)
+    return (
+      <div className="rounded-xl border border-dashed border-border px-6 py-10 text-center">
+        <p className="text-sm text-text">Este guion todavía no tiene frases.</p>
+        <p className="mt-1 text-xs text-text-muted">Genera el guion desde la idea, o escribe la primera frase a mano.</p>
+        <Button className="mt-4" onClick={() => aplicar(insertar({ cues, motivos }, -1, mover))}>
+          Agregar la primera frase
+        </Button>
+      </div>
+    );
 
   return (
-    <div className="space-y-2">
-      <div className="grid grid-cols-[2.5rem_5rem_5rem_1fr_10rem_auto] gap-2 px-1 text-xs text-text-muted">
-        <span />
-        <span>Inicio (s)</span>
-        <span>Fin (s)</span>
-        <span>Texto</span>
-        <span>Motivo visual</span>
-        <span />
-      </div>
+    <div>
+      <InsertarFrase etiqueta="Insertar frase al principio" onClick={() => aplicar(insertar({ cues, motivos }, -1, mover))} />
       {cues.map((c, i) => {
-        const pps = palabras(c.text) / Math.max(0.1, c.end - c.start);
-        const motivo = motivos.find((m) => m.cue === i + 1)?.motivo ?? "";
+        const m = motivos.find((x) => x.cue === i + 1);
         return (
-          <div key={i} className="grid grid-cols-[2.5rem_5rem_5rem_1fr_10rem_auto] items-start gap-2">
-            <span className="pt-2 text-center text-xs text-text-muted">{i + 1}</span>
-            <Input type="number" step="0.1" value={c.start} onChange={(e) => set(i, { start: Number(e.target.value) })} aria-label={`inicio ${i + 1}`} />
-            <Input type="number" step="0.1" value={c.end} onChange={(e) => set(i, { end: Number(e.target.value) })} aria-label={`fin ${i + 1}`} />
-            <div>
-              <Input value={c.text} onChange={(e) => set(i, { text: e.target.value })} aria-label={`texto ${i + 1}`} />
-              {pps > 3 && <p className="mt-0.5 text-[11px] text-danger">{pps.toFixed(1)} palabras/s: amplía el tiempo o acorta la frase</p>}
-            </div>
-            <div>
-            <Select value={motivo} onChange={(e) => fijarMotivo(i, e.target.value)} aria-label={`motivo ${i + 1}`}>
-              <option value="">— sigue el anterior —</option>
-              {MOTIVO_NAMES.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </Select>
-            {motivos.find((m) => m.cue === i + 1)?.descripcion && (
-              <p className="mt-0.5 text-[11px] leading-snug text-text-muted">{motivos.find((m) => m.cue === i + 1)?.descripcion}</p>
-            )}
-            {slug && onIlustrar && (
-              <div className="mt-2 space-y-1">
-                {ilustraciones[i] ? (
-                  <img
-                    src={`${urlPublic(`${slug}/escenas/${svgs[i] ?? String(i + 1).padStart(2, "0")}.svg`)}?v=${version}`}
-                    alt={`ilustración de la frase ${i + 1}`}
-                    className="h-24 w-full rounded bg-surface-alt object-contain"
+          <div key={i}>
+            <FraseFila
+              i={i}
+              cue={c}
+              motivo={m?.motivo ?? ""}
+              encimada={encimadas.has(i)}
+              resaltada={resaltada === i}
+              media={
+                slug && (
+                  <FraseMedia
+                    n={i + 1}
+                    slug={slug}
+                    svg={svgs[i]}
+                    version={version}
+                    imagen={!!ilustraciones[i]}
+                    movimiento={!!movimientos[i]}
+                    bloqueo={bloqueo}
+                    ocupado={ocupado}
+                    conTexto={!!c.text.trim()}
+                    onIlustrar={onIlustrar}
+                    onMover={onMover}
                   />
-                ) : (
-                  <p className="text-[11px] text-text-muted">Sin imagen todavía.</p>
-                )}
-                <Button className="w-full px-2 text-xs" disabled={ocupado || sucio || !c.text.trim()} title={sucio ? "Guarda los cambios antes" : undefined} onClick={() => onIlustrar(i + 1)}>
-                  {ocupado ? "Generando…" : ilustraciones[i] ? "Regenerar imagen" : "Generar imagen"}
-                </Button>
-                {onMover && (
-                  <>
-                    <p className="text-[11px] text-text-muted">{movimientos[i] ? "Movimiento: listo" : "Movimiento: pendiente"}</p>
-                    <Button className="w-full px-2 text-xs" disabled={ocupado || sucio || !ilustraciones[i]} title={sucio ? "Guarda los cambios antes" : undefined} onClick={() => onMover(i + 1)}>
-                      {movimientos[i] ? "Regenerar movimiento" : "Generar movimiento"}
-                    </Button>
-                  </>
-                )}
-              </div>
-            )}
-            </div>
-            <div className="flex gap-1">
-              <Button className="px-2" title="Agregar después" onClick={() => agregar(i)}>+</Button>
-              <Button className="px-2" variant="danger" title="Quitar" onClick={() => quitar(i)}>×</Button>
-            </div>
+                )
+              }
+              escena={
+                <EscenaCampo
+                  n={i + 1}
+                  valor={m?.descripcion ?? ""}
+                  onChange={m ? (v) => fijarDescripcion(i, v) : undefined}
+                  onDescribir={onDescribir && (() => onDescribir(i + 1))}
+                  bloqueo={bloqueo ?? (!c.text.trim() ? "Escribe el texto de la frase primero" : undefined)}
+                  ocupado={ocupado}
+                />
+              }
+              onTexto={(t) => soloCues(cambiarTexto(cues, i, t))}
+              onDuracion={(s) => soloCues(cambiarDuracion(cues, i, s, mover))}
+              onInicio={(s) => soloCues(cambiarInicio(cues, i, s, mover))}
+              onMotivo={(v) => fijarMotivo(i, v)}
+              onQuitar={() => aplicar(quitar({ cues, motivos }, i, mover))}
+            />
+            <InsertarFrase
+              etiqueta={i === cues.length - 1 ? "Agregar frase al final" : "Insertar frase aquí"}
+              siempre={i === cues.length - 1}
+              onClick={() => aplicar(insertar({ cues, motivos }, i, mover))}
+            />
           </div>
         );
       })}
-      {cues.length === 0 && <p className="py-6 text-center text-sm text-text-muted">Sin frases todavía. Genera el guion en el paso Idea o agrega una frase.</p>}
-      <Button onClick={() => agregar(cues.length - 1)}>+ Frase al final</Button>
     </div>
   );
 };

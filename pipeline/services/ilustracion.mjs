@@ -2,8 +2,8 @@ import { PROMPT_ILUSTRAR, ROOT } from "../utils/paths.mjs";
 import { guardarReel, leerGuion, leerReel } from "../repository/reels.mjs";
 import { extraerSvg, tituloSvg } from "../helpers/svg.mjs";
 import { parseFrasesSrt } from "../helpers/srt.mjs";
-import { correr } from "../utils/proceso.mjs";
-import { revisarPertinencia, revisarSvg } from "../validators/svg.mjs";
+import { pedirAClaude } from "../utils/claude.mjs";
+import { revisarPersonajes, revisarPertinencia, revisarProtagonista, revisarSvg } from "../validators/svg.mjs";
 import { moverFrase } from "./movimiento.mjs";
 import { PARALELO, enParalelo } from "../utils/paralelo.mjs";
 import fs from "node:fs";
@@ -30,10 +30,15 @@ export const ilustrarFrase = async (slug, n, { onLine = () => {} } = {}) => {
   const frase = parseFrasesSrt(leerGuion(slug))[n - 1];
   if (!frase) throw new Error(`El guion no tiene la frase ${n}`);
   const reel = leerReel(slug);
-  const escena = (k) => (reel.motivos ?? []).find((m) => m.cue === k)?.descripcion?.trim();
+  const motivo = (k) => (reel.motivos ?? []).find((m) => m.cue === k);
+  const escena = (k) => motivo(k)?.descripcion?.trim();
+  const protagonista = motivo(n)?.protagonista?.trim();
+  const personajes = (motivo(n)?.personajes ?? []).filter((p) => String(p).trim());
   const plantilla = fs
     .readFileSync(PROMPT_ILUSTRAR, "utf8")
     .replace("{{FRASE}}", () => frase)
+    .replace("{{PROTAGONISTA}}", () => protagonista || "(dedúcelo de la frase: el sustantivo concreto que nombra)")
+    .replace("{{PERSONAJES}}", () => (personajes.length ? personajes.map((p) => `- ${p}`).join("\n") : "(ninguno: no dibujes personas)"))
     .replace("{{ESCENA}}", () => escena(n) || "(sin descripción: dedúcela de la frase, con un entorno y una luz concretos)")
     .replace("{{ESCENA_ANTERIOR}}", () => escena(n - 1) || "(no hay)")
     .replace("{{ESCENA_SIGUIENTE}}", () => escena(n + 1) || "(no hay)")
@@ -41,10 +46,17 @@ export const ilustrarFrase = async (slug, n, { onLine = () => {} } = {}) => {
     .replace("{{NUMERO}}", () => String(n));
   let errores = [];
   for (let intento = 1; intento <= 3; intento++) {
-    const { code, stdout } = await correr("claude", ["-p", plantilla], { onLine });
+    // la salida de Claude (el SVG) no va al log: solo el avance
+    onLine(`… frase ${n}: dibujando${intento > 1 ? ` (intento ${intento})` : ""}`);
+    const inicio = Date.now();
+    const { code, stdout } = await pedirAClaude(plantilla, { tarea: "ilustrar" });
     if (code !== 0) throw new Error(`claude -p terminó con código ${code}`);
     const svg = extraerSvg(stdout);
     errores = revisarSvg(svg);
+    // con personajes, ellos son el protagonista y se revisan por su tipo (sus ids llevan su nombre, no "comerciantes")
+    if (!errores.length && protagonista && !personajes.length) errores = revisarProtagonista(protagonista, svg);
+    if (!errores.length) errores = revisarPersonajes(personajes, svg);
+    if (!errores.length) onLine(`✓ frase ${n}: SVG listo en ${Math.round((Date.now() - inicio) / 1000)} s · ${tituloSvg(svg) ?? ""}`);
     if (!errores.length) {
       // pertinencia: solo aviso (las frases abstractas no tienen un sustantivo que dibujar)
       const avisos = revisarPertinencia(frase, svg);
@@ -70,13 +82,14 @@ export const ilustrarTodas = async (slug, { onLine = () => {} } = {}) => {
   const fallos = [];
   const numeros = Array.from({ length: total }, (_, k) => k + 1);
   // cada frase escribe su propio SVG; guardarIlustracion actualiza reel.json de forma síncrona, así que no se pisan
-  await enParalelo(numeros, PARALELO, async (n) => {
+  await enParalelo(numeros, PARALELO, async (n, carril) => {
+    const linea = (l) => onLine(`@${carril} ${l}`);
     try {
-      await ilustrarFrase(slug, n, { onLine: (l) => onLine(`[${n}] ${l}`) });
-      onLine(`✓ frase ${n} de ${total}`);
+      await ilustrarFrase(slug, n, { onLine: linea });
+      linea(`✓ frase ${n} de ${total}`);
     } catch (e) {
       fallos.push(e.message);
-      onLine(`✗ frase ${n}: ${e.message}`);
+      linea(`✗ frase ${n}: ${e.message}`);
     }
   });
   if (fallos.length) throw new Error(`${fallos.length} frase(s) sin ilustración`);

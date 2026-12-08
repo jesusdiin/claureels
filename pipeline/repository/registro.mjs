@@ -3,11 +3,16 @@ import { leerGuion, listarSlugs } from "./reels.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
-/** Módulos de movimiento de un Reel: reels/<slug>/movimiento/NN.ts → { "NN": función }. */
+/**
+ * Movimientos de un Reel: reels/<slug>/movimiento/NN.json (plan para los movimientos naturales) o NN.ts
+ * (código, reels antiguos). Si existen los dos para la misma frase, gana el plan.
+ */
 export const movimientosDe = (slug) => {
   const dir = path.join(REELS, slug, "movimiento");
   if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir).filter((f) => /^\d{2}\.ts$/.test(f)).sort();
+  const archivos = fs.readdirSync(dir).filter((f) => /^\d{2}\.(json|ts)$/.test(f));
+  const planes = new Set(archivos.filter((f) => f.endsWith(".json")).map((f) => f.slice(0, 2)));
+  return archivos.filter((f) => f.endsWith(".json") || !planes.has(f.slice(0, 2))).sort();
 };
 
 export const sincronizar = () => {
@@ -17,11 +22,15 @@ export const sincronizar = () => {
     imports.push(`import json${i} from "../../reels/${s}/reel.json";`);
     const movs = movimientosDe(s).map((f, k) => {
       const id = `mov${i}_${k}`;
+      if (f.endsWith(".json")) {
+        imports.push(`import ${id} from "../../reels/${s}/movimiento/${f}";`);
+        return `"${f.slice(0, 2)}": crearMovimiento(${id} as PlanMovimiento)`;
+      }
       imports.push(`import ${id} from "../../reels/${s}/movimiento/${f.replace(/\.ts$/, "")}";`);
       return `"${f.slice(0, 2)}": ${id}`;
     });
     return `  { slug: ${JSON.stringify(s)}, json: json${i}, srt: ${JSON.stringify(leerGuion(s))}, movimientos: { ${movs.join(", ")} } },`;
   });
-  fs.writeFileSync(REGISTRY, `// GENERADO por \`node scripts/reel.mjs sync\`. No editar a mano.\nimport type { Movimiento } from "../template/escenas/movimiento";\n${imports.join("\n")}\n\nexport const reelSources: { slug: string; json: unknown; srt: string; movimientos: Record<string, Movimiento> }[] = [\n${entradas.join("\n")}\n];\n`);
+  fs.writeFileSync(REGISTRY, `// GENERADO por \`node scripts/reel.mjs sync\`. No editar a mano.\nimport type { Movimiento } from "../template/escenas/movimiento";\nimport { crearMovimiento, type PlanMovimiento } from "../template/escenas/naturales";\n${imports.join("\n")}\n\nexport const reelSources: { slug: string; json: unknown; srt: string; movimientos: Record<string, Movimiento> }[] = [\n${entradas.join("\n")}\n];\n`);
   return slugs;
 };

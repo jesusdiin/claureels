@@ -25,7 +25,7 @@ Reglas de la historia:
 - Dos frases seguidas no pueden tener la misma escena y objeto.
 - Cada escena se usa como máximo 2 veces en un guion de hasta 10 frases, y 3 veces en uno más largo. En guiones largos, alterna las escenas con los demás motivos del catálogo.
 - De las frases que usan escenas, al menos el 60 % deben ser escenas distintas (por ejemplo, 6 escenas distintas en 9 frases).
-- No incluyas personas. El estilo de la marca no tiene figuras humanas.
+- Personas solo cuando la frase las nombra (un oficio, un grupo, un personaje histórico); entonces son el centro de la pista visual.
 - El video cuenta una historia con continuidad: el gancho abre, el dato explica, el visual lo muestra, el cierre invita a pensar.
 
 Reglas de tono y forma:
@@ -36,12 +36,12 @@ Reglas de tono y forma:
 - No menciones software, apps ni puntos de venta.
 - La última frase es una pregunta o un dato que invita a pensar, sin llamado a la acción.
 
-{{REGLAS_ESCENA}}
+Escribe en "descripcion" una pista visual de una línea: el protagonista concreto de la frase (lo que se nombra, no un símbolo genérico) y dónde está. Después se convierte en una escena detallada.
 
 Responde SOLO con JSON válido, sin texto antes ni después, con esta forma:
 {
   "titulo": "<título corto>",
   "frases": [
-    {"texto": "<frase>", "segundos": <número>, "motivo": "<escena>", "objeto": "<objeto o vacío>", "widget": <widget o null>, "descripcion": "<escena detallada, de 3 a 5 oraciones>"}
+    {"texto": "<frase>", "segundos": <número>, "motivo": "<escena>", "objeto": "<objeto o vacío>", "widget": <widget o null>, "descripcion": "<pista visual de una línea>"}
   ]
 }

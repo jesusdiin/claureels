@@ -23,6 +23,18 @@ Cada Reel es una carpeta en `reels/<slug>/`:
 
 Credenciales de ElevenLabs en `.env`: `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`.
 
+Llamadas a Claude (`pipeline/utils/claude.mjs`): sin MCP ni herramientas; guion, escenas y movimiento con
+`sonnet` y esfuerzo bajo (el guion pasó de ~150 s a ~55 s), ilustración con el modelo por defecto.
+Se cambia por tarea en `.env`: `REEL_MODELO_GUION=opus`, `REEL_ESFUERZO_ILUSTRAR=high`, etc.
+
+## Movimiento
+
+Cada elemento de la ilustración se mueve según su `data-tipo` (`src/template/escenas/naturales.ts` y
+`naturales.json`): árboles, arbustos y pasto se mecen desde la base, los frutos cuelgan como péndulo, los
+animales respiran, el vapor sube y las luces pulsan. En el segundo 0 todo está en su lugar. Claude solo
+elige qué hace el protagonista (comer, saltar, caer…) y la cámara: `reels/<slug>/movimiento/NN.json`.
+Los `NN.ts` de reels antiguos siguen funcionando hasta que se regenere el movimiento de esa frase.
+
 ## Estructura del proyecto
 
     scripts/reel.mjs          CLI: solo despacha comandos (new, guion, voz, still, render, todo, ilustrar, mover)

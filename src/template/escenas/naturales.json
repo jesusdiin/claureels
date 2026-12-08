@@ -1,0 +1,35 @@
+{
+  "_nota": "Tabla compartida por la plantilla (naturales.ts) y el pipeline (validators/movimiento.mjs, prompt de movimiento). Qué acciones puede hacer cada tipo de elemento y desde dónde gira.",
+  "tipos": {
+    "animal": { "giro": "base", "acciones": ["saltar", "caminar", "comer", "mirar", "aparecer"], "reposo": "respira" },
+    "persona": { "giro": "base", "acciones": ["hablar", "trabajar", "caminar", "mirar", "aparecer"], "reposo": "respira" },
+    "ave": { "giro": "centro", "acciones": ["volar", "mirar", "aparecer"], "reposo": "planea" },
+    "arbol": { "giro": "base", "acciones": [], "reposo": "viento suave" },
+    "arbusto": { "giro": "base", "acciones": [], "reposo": "viento" },
+    "hierba": { "giro": "base", "acciones": [], "reposo": "viento rápido" },
+    "fruto": { "giro": "arriba", "acciones": ["caer"], "reposo": "péndulo" },
+    "objeto": { "giro": "base", "acciones": ["caer", "asentarse", "flotar", "aparecer"], "reposo": "quieto" },
+    "liquido": { "giro": "base", "acciones": ["servir"], "reposo": "ondula" },
+    "vapor": { "giro": "base", "acciones": [], "reposo": "sube y se desvanece" },
+    "luz": { "giro": "centro", "acciones": [], "reposo": "pulsa" },
+    "fondo": { "giro": "centro", "acciones": [], "reposo": "deriva lenta" },
+    "fx": { "giro": "centro", "acciones": [], "reposo": "flota" }
+  },
+  "alias": { "planta": "arbusto" },
+  "acciones": {
+    "saltar": { "dura": 0.9, "describe": "se agacha, salta en arco y aterriza con un aplastamiento corto" },
+    "caminar": { "dura": 0, "describe": "avanza hacia la derecha con rebote de paso hasta el final de la frase" },
+    "hablar": { "dura": 2.2, "describe": "conversa: se inclina un poco hacia el otro y gesticula con un vaivén leve, con pausas" },
+    "trabajar": { "dura": 2.4, "describe": "se inclina hacia lo que hace y vuelve, tres veces (verter, moler, pesar, cosechar)" },
+    "comer": { "dura": 1.4, "describe": "inclina la cabeza dos veces hacia la comida" },
+    "mirar": { "dura": 1.6, "describe": "gira levemente, se queda mirando y vuelve" },
+    "aparecer": { "dura": 0.6, "describe": "aparece con un fundido y sube un poco a su lugar (invisible antes)" },
+    "volar": { "dura": 0, "describe": "cruza volando hacia la derecha con vaivén hasta el final de la frase" },
+    "caer": { "dura": 0.9, "describe": "un fruto se suelta y cae al suelo con un rebote; un objeto cae desde arriba a su lugar (invisible antes)" },
+    "asentarse": { "dura": 0.5, "describe": "baja unos píxeles y se asienta, con fundido de entrada (invisible antes)" },
+    "flotar": { "dura": 0, "describe": "sube y baja suavemente, solo para cosas ligeras" },
+    "servir": { "dura": 1.2, "describe": "el líquido crece desde la base, como si se sirviera" }
+  },
+  "entradas": ["aparecer", "caer", "asentarse"],
+  "camaras": ["quieta", "acercar", "alejar", "deriva"]
+}

@@ -1,6 +1,10 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { continueRender, delayRender, staticFile } from "remotion";
 import type { Mov, Movimiento } from "./movimiento";
+import { crearMovimiento, pivoteDe } from "./naturales";
+
+/** Sin plan de la frase, cada elemento hace su movimiento natural de reposo. */
+const REPOSO = crearMovimiento();
 
 /**
  * Ilustración vertical de una frase (SVG en public/<slug>/escenas/NN.svg), a pantalla completa.
@@ -16,9 +20,26 @@ import type { Mov, Movimiento } from "./movimiento";
 
 const num = (v: number | undefined, por: number) => (Number.isFinite(v) ? (v as number) * por : undefined);
 
-/** Transform SVG de un objeto: primero se desplaza, gira y escala, y luego conserva su transform base. */
-const transformDe = (m: Mov) =>
-  `translate(${num(m.x, 1) ?? 0} ${num(m.y, 1) ?? 0}) rotate(${num(m.r, 1) ?? 0}) scale(${num(m.s, 1) ?? 1})`;
+/**
+ * Transform SVG de un objeto: gira y escala alrededor de su pivote (base, centro o punto de cuelgue, en
+ * coordenadas del padre), se desplaza, y luego conserva su transform base.
+ */
+const transformDe = (m: Mov, [px, py]: [number, number]) =>
+  `translate(${(num(m.x, 1) ?? 0) + px} ${(num(m.y, 1) ?? 0) + py}) rotate(${num(m.r, 1) ?? 0}) scale(${num(m.s, 1) ?? 1}) translate(${-px} ${-py})`;
+
+/** Pivote del objeto en coordenadas de su padre: el punto de su caja según su tipo, pasado por su transform base. */
+const pivoteEnPadre = (el: SVGGraphicsElement, tipo?: string): [number, number] => {
+  const guardado = el.getAttribute("data-pivote");
+  if (guardado) return guardado.split(" ").map(Number) as [number, number];
+  const caja = el.getBBox();
+  const [fx, fy] = pivoteDe(tipo);
+  let x = caja.x + caja.width * fx;
+  let y = caja.y + caja.height * fy;
+  const base = el.transform.baseVal.consolidate()?.matrix;
+  if (base) [x, y] = [base.a * x + base.c * y + base.e, base.b * x + base.d * y + base.f];
+  el.setAttribute("data-pivote", `${x} ${y}`);
+  return [x, y];
+};
 
 /** Número estable a partir de un texto: misma imagen, mismas partículas. */
 const hash = (texto: string) => {
@@ -63,30 +84,31 @@ export const IlustracionAnimada: React.FC<{ src: string; t: number; movimiento?:
     const raiz = cont.current;
     const marco = escena.current;
     if (!raiz || !marco || !markup) return;
-    const ids = Array.from(raiz.querySelectorAll<SVGElement>('[id^="obj-"]')).map((e) => e.id);
-    const mov = movimiento ? movimiento(t, ids) : {};
+    const elementos = Array.from(raiz.querySelectorAll<SVGGraphicsElement>('[id^="obj-"]'));
+    const ids = elementos.map((e) => e.id);
+    const tipos = Object.fromEntries(elementos.map((e) => [e.id, e.getAttribute("data-tipo") ?? ""]));
+    const mov = (movimiento ?? REPOSO)(t, ids, tipos);
 
     const m = mov.escena;
     marco.style.transform = m ? `translate(${num(m.x, 1) ?? 0}px, ${num(m.y, 1) ?? 0}px) rotate(${num(m.r, 1) ?? 0}deg) scale(${num(m.s, 1) ?? 1})` : "";
     marco.style.opacity = m && Number.isFinite(m.o) ? String(m.o) : "1";
 
     for (const id of ids) {
-      const el = raiz.querySelector<SVGElement>(`[id="${id}"]`);
+      const el = raiz.querySelector<SVGGraphicsElement>(`[id="${id}"]`);
       if (!el) continue;
       const base = el.getAttribute("data-base-transform") ?? el.getAttribute("transform") ?? "";
+      const pivote = pivoteEnPadre(el, tipos[id]); // antes de tocar el transform
       el.setAttribute("data-base-transform", base);
-      el.style.transformBox = "fill-box";
-      el.style.transformOrigin = "50% 100%"; // los objetos se mueven desde su base o sus pies
       const o = mov[id];
-      el.setAttribute("transform", o ? `${transformDe(o)} ${base}`.trim() : base);
+      el.setAttribute("transform", o ? `${transformDe(o, pivote)} ${base}`.trim() : base);
       el.style.opacity = o && Number.isFinite(o.o) ? String(o.o) : "1";
     }
     raiz.setAttribute("data-movimiento-aplicado", String(ids.filter((id) => mov[id]).length));
   }, [markup, t, movimiento]);
 
   const semilla = hash(src);
-  // cámara: solo un zoom suave de 1.00 a 1.03 en los primeros 4 s; sin paneo lateral (el movimiento lo decide la frase)
-  const general = `scale(${1 + 0.03 * Math.min(1, t / 4)})`;
+  // cámara de los movimientos antiguos (código): zoom suave de 1.00 a 1.03 en 4 s. Los naturales traen la suya.
+  const general = movimiento && !movimiento.natural ? `scale(${1 + 0.03 * Math.min(1, t / 4)})` : "none";
 
   return (
     <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, overflow: "hidden" }}>

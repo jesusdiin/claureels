@@ -25,7 +25,7 @@ export type ReelJson = {
   /** fondo: la barra ("cafe", por defecto para los Reels existentes), motivos por frase o liso */
   escena?: "cafe" | "motivos" | "ninguna";
   /** motivo que aparece al empezar una frase; sigue vigente hasta el siguiente */
-  motivos?: { cue: number; offset?: number; motivo: string; descripcion?: string; titulo?: string; objeto?: string; widget?: import("./escenas/widgets").Widget; ilustracion?: string }[];
+  motivos?: { cue: number; offset?: number; motivo: string; descripcion?: string; titulo?: string; protagonista?: string; personajes?: string[]; encuadre?: string; objeto?: string; widget?: import("./escenas/widgets").Widget; ilustracion?: string }[];
   phoneIn: TimeRef;
   statAt: TimeRef;
   endAt: TimeRef;

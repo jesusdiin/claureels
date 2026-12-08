@@ -1,6 +1,7 @@
 // Punto de entrada del pipeline de Reels. La CLI (scripts/reel.mjs) y el servidor del portal (server/) importan desde aquí.
 export * from "./utils/paths.mjs";
 export * from "./utils/proceso.mjs";
+export * from "./utils/claude.mjs";
 export * from "./utils/paralelo.mjs";
 export * from "./helpers/catalogo.mjs";
 export * from "./helpers/nombres.mjs";

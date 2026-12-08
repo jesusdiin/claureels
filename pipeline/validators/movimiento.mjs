@@ -1,4 +1,7 @@
 import * as esbuild from "esbuild";
+import fs from "node:fs";
+import path from "node:path";
+import { ROOT } from "../utils/paths.mjs";
 
 /**
  * Revisa el código de movimiento de una frase: compila, no usa nada fuera de Math, exporta la función,
@@ -68,4 +71,44 @@ export const revisarMovimientoCodigo = (codigo, ids, duracion, tipos = {}) => {
     if (["animal", "persona"].includes(tipo) && Math.max(dx, dy) < 8) errores.add(`${id} (${tipo}) apenas se mueve (${Math.max(dx, dy).toFixed(0)} px); debe moverse al menos 8 px`);
   }
   return [...errores];
+};
+
+// ── plan de movimiento (JSON) para los movimientos naturales de la plantilla ───────
+
+export const TABLA_NATURALES = JSON.parse(fs.readFileSync(path.join(ROOT, "src/template/escenas/naturales.json"), "utf8"));
+export const tipoNormal = (tipo) => {
+  const t = TABLA_NATURALES.alias[tipo] ?? tipo;
+  return TABLA_NATURALES.tipos[t] ? t : "objeto";
+};
+
+/**
+ * Revisa el plan de una frase: ids que existen, acciones que ese tipo puede hacer, dentro de la duración,
+ * como máximo 2 acciones y una sola entrada (aparecer, caer o asentarse), intensidades de 0 a 1.
+ */
+export const revisarPlanMovimiento = (plan, ids, duracion, tipos = {}) => {
+  if (!plan || typeof plan !== "object" || Array.isArray(plan)) return ["el plan no es un objeto JSON"];
+  const errores = [];
+  if (plan.camara !== undefined && !TABLA_NATURALES.camaras.includes(plan.camara)) errores.push(`camara "${plan.camara}" no existe (usa ${TABLA_NATURALES.camaras.join(", ")})`);
+  if (plan.protagonista !== undefined && !ids.includes(plan.protagonista)) errores.push(`protagonista "${plan.protagonista}" no está en la ilustración`);
+  const acciones = plan.acciones ?? [];
+  if (!Array.isArray(acciones)) return [...errores, "acciones debe ser una lista"];
+  if (acciones.length > 2) errores.push(`tiene ${acciones.length} acciones; máximo 2 por frase`);
+  let entradas = 0;
+  for (const a of acciones) {
+    if (!ids.includes(a?.id)) {
+      errores.push(`la acción apunta a "${a?.id}", que no existe`);
+      continue;
+    }
+    const tipo = tipoNormal(tipos[a.id]);
+    const permitidas = TABLA_NATURALES.tipos[tipo].acciones;
+    if (!permitidas.includes(a.accion)) errores.push(`${a.id} es ${tipo} y no puede "${a.accion}" (puede: ${permitidas.join(", ") || "ninguna; solo su reposo"})`);
+    if (!(Number.isFinite(a.en) && a.en >= 0 && a.en <= Math.max(0, duracion - 0.4))) errores.push(`${a.id}: "en" debe estar entre 0 y ${Math.max(0, duracion - 0.4).toFixed(1)} s`);
+    if (TABLA_NATURALES.entradas.includes(a.accion) && !(tipo === "fruto" && a.accion === "caer")) entradas++;
+  }
+  if (entradas > 1) errores.push("solo un objeto por frase puede entrar a escena (aparecer, caer o asentarse)");
+  for (const [id, k] of Object.entries(plan.intensidad ?? {})) {
+    if (!ids.includes(id)) errores.push(`intensidad de "${id}", que no existe`);
+    else if (!(Number.isFinite(k) && k >= 0 && k <= 1)) errores.push(`intensidad de ${id} debe estar entre 0 y 1`);
+  }
+  return errores;
 };

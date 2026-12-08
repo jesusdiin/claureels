@@ -11,4 +11,4 @@ GUION completo, en orden. Cada frase trae su motivo visual y la descripción que
 {{TAREA}}
 
 Responde SOLO con JSON válido, sin texto antes ni después, con esta forma:
-{"escenas": [{"n": <número de frase>, "descripcion": "<escena detallada>"}]}
+{"escenas": [{"n": <número de frase>, "protagonista": "...", "personajes": ["..."], "accion": "...", "entorno": "...", "luz": "...", "encuadre": "...", "cambio": "..."}]}

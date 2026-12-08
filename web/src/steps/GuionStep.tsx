@@ -45,6 +45,11 @@ export const GuionStep = ({ slug, detalle, json, setJson, cues, setCues, ir, rec
   const fuera = cues.length > 0 && (duracion < MIN_SEG || duracion > MAX_SEG);
   const encimadas = calcularEncimadas(cues);
   const conImagen = detalle.ilustraciones.filter(Boolean).length;
+  // escenas sin describir con detalle: el ilustrador solo vería una línea
+  const sinDescribir = cues.filter((_, i) => {
+    const d = json.motivos?.find((m) => m.cue === i + 1)?.descripcion ?? "";
+    return d.trim().split(/\s+/).filter(Boolean).length < 25;
+  }).length;
   const todasConImagen = cues.length > 0 && detalle.ilustraciones.length >= cues.length && detalle.ilustraciones.every(Boolean);
 
   return (
@@ -59,6 +64,20 @@ export const GuionStep = ({ slug, detalle, json, setJson, cues, setCues, ir, rec
           <button className="mt-2 font-medium text-accent hover:underline" onClick={() => ir("idea")}>
             Generar un guion nuevo desde la idea
           </button>
+        </Alert>
+      )}
+
+      {sinDescribir > 0 && cues.length > 0 && (
+        <Alert tone="info" className="mb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span>
+              {sinDescribir === cues.length ? "Las escenas" : `${sinDescribir} de ${cues.length} escenas`} todavía no tienen una descripción detallada. Descríbelas antes de generar
+              las imágenes: así cada imagen muestra a su protagonista y no se repite.
+            </span>
+            <Button size="sm" disabled={sucio || job.ocupado} title={sucio ? "Guarda los cambios antes" : undefined} onClick={() => job.lanzar(slug, "describir")}>
+              Describir todas las escenas
+            </Button>
+          </div>
         </Alert>
       )}
 

@@ -1,7 +1,9 @@
 import { PROHIBIDO_SVG, TAG_SVG } from "../helpers/svg.mjs";
 import { normaliza, palabrasClave } from "./originalidad.mjs";
 /** Revisa que el SVG sea seguro, bien formado y con detalle. Devuelve la lista de errores. */
-export const TIPOS_OBJETO = ["animal", "persona", "planta", "objeto", "luz", "fondo", "fx"];
+export const TIPOS_OBJETO = ["animal", "ave", "persona", "arbol", "arbusto", "hierba", "fruto", "objeto", "liquido", "vapor", "luz", "fondo", "fx"];
+/** Tipos de ilustraciones anteriores que se siguen aceptando (planta = arbusto). */
+export const TIPOS_ANTIGUOS = ["planta"];
 
 export const revisarSvg = (svg) => {
   if (!svg) return ["La respuesta no contiene un <svg>"];
@@ -20,7 +22,7 @@ export const revisarSvg = (svg) => {
   for (const m of svg.matchAll(/<g\b[^>]*\bid="obj-[a-z0-9-]+"[^>]*>/g)) {
     const tipo = /\bdata-tipo="([a-z]+)"/.exec(m[0])?.[1];
     if (!tipo) errores.push(`${m[0].match(/id="([^"]+)"/)[1]} no tiene data-tipo`);
-    else if (!TIPOS_OBJETO.includes(tipo)) errores.push(`${m[0].match(/id="([^"]+)"/)[1]}: data-tipo "${tipo}" no existe (usa ${TIPOS_OBJETO.join(", ")})`);
+    else if (!TIPOS_OBJETO.includes(tipo) && !TIPOS_ANTIGUOS.includes(tipo)) errores.push(`${m[0].match(/id="([^"]+)"/)[1]}: data-tipo "${tipo}" no existe (usa ${TIPOS_OBJETO.join(", ")})`);
   }
   if (formas < 25) errores.push(`Muy simple: ${formas} formas; pide al menos 25`);
   // etiquetas balanceadas (sin parser XML: basta para detectar un SVG truncado o mal cerrado)
@@ -34,6 +36,28 @@ export const revisarSvg = (svg) => {
   }
   if (pila.length) errores.push(`Etiquetas sin cerrar: ${pila.slice(0, 3).join(", ")}`);
   return errores;
+};
+
+/**
+ * El protagonista de la escena debe estar dibujado como objeto con nombre: algún id obj-… o el <title>
+ * tiene que nombrarlo. Devuelve errores (la ilustración se reintenta).
+ */
+export const revisarProtagonista = (protagonista, svg) => {
+  // palabras de 4 letras o más ("taza", "grano"), sin artículos ni preposiciones
+  const claves = normaliza(protagonista ?? "").split(" ").filter((w) => w.length >= 4 && !["para", "como", "junto", "sobre", "entre", "desde"].includes(w));
+  if (!claves.length) return [];
+  const ids = [...svg.matchAll(/\bid="obj-([a-z0-9-]+)"/g)].map((m) => m[1].replace(/-/g, " ")).join(" ");
+  const titulo = normaliza(svg.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? "");
+  const donde = `${ids} ${titulo}`;
+  return claves.some((w) => donde.includes(w.slice(0, Math.min(5, w.length)))) ? [] : [`no se ve el protagonista "${protagonista}": ningún obj-… ni el <title> lo nombra`];
+};
+
+/** Si la escena tiene personajes, el SVG debe dibujarlos como grupos data-tipo="persona" (hasta 3). */
+export const revisarPersonajes = (personajes, svg) => {
+  const pide = Math.min((personajes ?? []).length, 3);
+  if (!pide) return [];
+  const hay = (svg.match(/<g\b[^>]*\bdata-tipo="persona"/g) ?? []).length;
+  return hay >= pide ? [] : [`la escena pide ${pide} persona(s) y el SVG tiene ${hay} grupo(s) data-tipo="persona"; dibuja a cada personaje en su propio <g id="obj-…" data-tipo="persona">`];
 };
 
 /** Aviso (no bloquea): la ilustración debería mostrar al menos una palabra clave de la frase en su <title>. */

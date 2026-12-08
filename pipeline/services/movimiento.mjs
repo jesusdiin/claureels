@@ -1,8 +1,8 @@
-import { PROMPT_MOVIMIENTO, REELS, ROOT } from "../utils/paths.mjs";
+import { PROMPT_MOVIMIENTO_PLAN, REELS, ROOT } from "../utils/paths.mjs";
 import { leerReel } from "../repository/reels.mjs";
 import { cuesDe } from "../helpers/srt.mjs";
-import { correr } from "../utils/proceso.mjs";
-import { revisarMovimientoCodigo } from "../validators/movimiento.mjs";
+import { pedirAClaude } from "../utils/claude.mjs";
+import { TABLA_NATURALES, revisarPlanMovimiento, tipoNormal } from "../validators/movimiento.mjs";
 import { sincronizar } from "../repository/registro.mjs";
 import { PARALELO, enParalelo } from "../utils/paralelo.mjs";
 import fs from "node:fs";
@@ -33,7 +33,17 @@ export const tiposDe = (slug, n) => {
   return tipos;
 };
 
-/** Pide a Claude Code el movimiento de la frase n como código y lo guarda en reels/<slug>/movimiento/NN.ts. Reintenta hasta tres veces. */
+const listaAcciones = () =>
+  Object.entries(TABLA_NATURALES.tipos)
+    .map(([tipo, d]) => `- ${tipo}: ${d.acciones.length ? d.acciones.join(", ") : "ninguna (solo su reposo: " + d.reposo + ")"}`)
+    .join("\n");
+const describirAcciones = () => Object.entries(TABLA_NATURALES.acciones).map(([a, d]) => `- ${a}: ${d.describe}`).join("\n");
+
+/**
+ * Pide a Claude el plan de movimiento de la frase n (qué hace el protagonista y la cámara), lo valida y lo
+ * guarda en reels/<slug>/movimiento/NN.json. El reposo natural de cada elemento lo pone la plantilla
+ * (src/template/escenas/naturales.ts). Reintenta hasta tres veces.
+ */
 export const moverFrase = async (slug, n, { onLine = () => {}, indicacion = "" } = {}) => {
   const cue = cuesDe(slug)[n - 1];
   if (!cue) throw new Error(`El guion no tiene la frase ${n}`);
@@ -41,24 +51,38 @@ export const moverFrase = async (slug, n, { onLine = () => {}, indicacion = "" }
   const ids = idsDe(slug, n);
   if (!ids.length) throw new Error(`La ilustración ${n} no tiene objetos nombrados (obj-…). Regenérala primero.`);
   const tipos = tiposDe(slug, n);
+  const escena = (leerReel(slug).motivos ?? []).find((m) => m.cue === n)?.descripcion?.trim();
   const plantilla = fs
-    .readFileSync(PROMPT_MOVIMIENTO, "utf8")
+    .readFileSync(PROMPT_MOVIMIENTO_PLAN, "utf8")
     .replaceAll("{{NUMERO}}", String(n))
     .replaceAll("{{DURACION}}", duracion.toFixed(1))
-    .replaceAll("{{FRASE}}", cue.text)
-    .replaceAll("{{IDS}}", ids.map((i) => `- ${i} (${tipos[i] ?? "objeto"})`).join("\n"))
-    .replaceAll("{{INDICACION}}", indicacion ? `INDICACIÓN DEL EQUIPO (obligatoria): ${indicacion}` : "");
+    .replaceAll("{{FRASE}}", () => cue.text)
+    .replaceAll("{{ESCENA}}", () => escena || "(sin descripción)")
+    .replaceAll("{{IDS}}", () => ids.map((i) => `- ${i} (${tipoNormal(tipos[i])})`).join("\n"))
+    .replaceAll("{{ACCIONES_POR_TIPO}}", listaAcciones)
+    .replaceAll("{{ACCIONES}}", describirAcciones)
+    .replaceAll("{{INDICACION}}", () => (indicacion ? `INDICACIÓN DEL EQUIPO (obligatoria): ${indicacion}` : ""));
   let errores = [];
   for (let intento = 1; intento <= 3; intento++) {
-    const { code, stdout } = await correr("claude", ["-p", plantilla], { onLine });
+    const { code, stdout } = await pedirAClaude(plantilla, { tarea: "movimiento" });
     if (code !== 0) throw new Error(`claude -p terminó con código ${code}`);
-    const codigo = sinCercas(stdout);
-    errores = revisarMovimientoCodigo(codigo, ids, duracion, tipos);
+    let plan;
+    try {
+      const texto = sinCercas(stdout);
+      plan = JSON.parse(texto.slice(texto.indexOf("{"), texto.lastIndexOf("}") + 1));
+      errores = revisarPlanMovimiento(plan, ids, duracion, tipos);
+    } catch {
+      errores = ["la respuesta no es JSON válido"];
+    }
     if (!errores.length) {
+      const nn = svgDeFrase(slug, n);
       fs.mkdirSync(dirMovimiento(slug), { recursive: true });
-      fs.writeFileSync(path.join(dirMovimiento(slug), `${svgDeFrase(slug, n)}.ts`), codigo + "\n");
+      fs.writeFileSync(path.join(dirMovimiento(slug), `${nn}.json`), JSON.stringify(plan, null, 2) + "\n");
+      fs.rmSync(path.join(dirMovimiento(slug), `${nn}.ts`), { force: true }); // el plan reemplaza al código antiguo
       sincronizar();
-      return { n, lineas: codigo.split("\n").length };
+      const resumen = (plan.acciones ?? []).map((a) => `${a.id} ${a.accion} en ${a.en} s`).join(", ") || "solo reposo";
+      onLine(`✓ frase ${n}: cámara ${plan.camara ?? "acercar"}; ${resumen}`);
+      return { n, acciones: (plan.acciones ?? []).length };
     }
     onLine(`… frase ${n}, intento ${intento} no pasó: ${errores.join("; ")}`);
   }
@@ -70,13 +94,15 @@ export const moverTodas = async (slug, { onLine = () => {} } = {}) => {
   const total = cuesDe(slug).length;
   const fallos = [];
   const numeros = Array.from({ length: total }, (_, k) => k + 1);
-  await enParalelo(numeros, PARALELO, async (n) => {
+  await enParalelo(numeros, PARALELO, async (n, carril) => {
+    const linea = (l) => onLine(`@${carril} ${l}`);
+    linea(`… frase ${n}: eligiendo movimiento`);
     try {
-      await moverFrase(slug, n, { onLine: (l) => onLine(`[${n}] ${l}`) });
-      onLine(`✓ frase ${n} de ${total}`);
+      await moverFrase(slug, n, { onLine: linea });
+      linea(`✓ frase ${n} de ${total}`);
     } catch (e) {
       fallos.push(e.message);
-      onLine(`✗ frase ${n}: ${e.message}`);
+      linea(`✗ frase ${n}: ${e.message}`);
     }
   });
   if (fallos.length) throw new Error(`${fallos.length} frase(s) sin movimiento`);

@@ -6,4 +6,9 @@
  * La clave "escena" mueve la ilustración completa. Lo que no aparece queda quieto.
  */
 export type Mov = { x?: number; y?: number; s?: number; r?: number; o?: number };
-export type Movimiento = (t: number, ids: string[]) => Record<string, Mov>;
+/**
+ * `tipos`: data-tipo de cada objeto (animal, arbusto, fruto…). Los movimientos escritos como código
+ * (reels antiguos) lo ignoran. `natural` marca los creados con crearMovimiento (escenas/naturales.ts),
+ * que ya incluyen la cámara.
+ */
+export type Movimiento = ((t: number, ids: string[], tipos?: Record<string, string>) => Record<string, Mov>) & { natural?: boolean };

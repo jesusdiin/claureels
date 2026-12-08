@@ -14,7 +14,8 @@ import { fileURLToPath } from "node:url";
 
 // ── CLI ────────────────────────────────────────────────────────────────────────
 export const cli = async (cmd, a, b) => {
-  const log = (l) => console.log(l);
+  // "@n " marca el trabajo en paralelo (columnas del portal); en la terminal se muestra como [tn]
+  const log = (l) => console.log(String(l).replace(/^@(\d+) /, "[t$1] "));
   const need = (slug) => {
     if (!slugValido(slug) || !fs.existsSync(path.join(REELS, slug, "reel.json"))) throw new Error(`No existe reels/${slug}/reel.json. Crea el Reel con: new ${slug}`);
     return slug;
@@ -40,7 +41,7 @@ export const cli = async (cmd, a, b) => {
     }
     case "mover": {
       need(a);
-      if (b) return moverFrase(a, Number(b), { onLine: log }).then((r) => log(`✓ frase ${r.n}: ${r.lineas} líneas de movimiento`));
+      if (b) return moverFrase(a, Number(b), { onLine: log }).then((r) => log(`✓ frase ${r.n}: ${r.acciones} acción(es) además de su reposo natural`));
       return moverTodas(a, { onLine: log }).then((r) => log(`✓ ${r.total} frases con movimiento`));
     }
     case "describir": {

@@ -13,3 +13,5 @@ export const PROMPT_ESCENAS = path.join(ROOT, "pipeline/prompts/prompt-escenas.m
 export const PROMPT_ILUSTRAR = path.join(ROOT, "pipeline/prompts/prompt-ilustrar.md");
 // ── movimiento por frase, escrito como código (reels/<slug>/movimiento/NN.ts) ──
 export const PROMPT_MOVIMIENTO = path.join(ROOT, "pipeline/prompts/prompt-movimiento-codigo.md");
+// plan de movimiento (JSON): qué hace el protagonista; el reposo natural lo pone la plantilla
+export const PROMPT_MOVIMIENTO_PLAN = path.join(ROOT, "pipeline/prompts/prompt-movimiento.md");

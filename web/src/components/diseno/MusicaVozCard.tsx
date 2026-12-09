@@ -4,7 +4,7 @@ import type { SetCampo } from "./types";
 
 export const MusicaVozCard = ({ json, set }: { json: ReelJson; set: SetCampo }) => (
   <Card title="Música y voz">
-    <div className="grid gap-4 sm:grid-cols-3">
+    <div className="grid gap-4 @lg:grid-cols-3">
       <Field label="Música (public/audio/…)">
         <Input value={json.music.src} onChange={(e) => set("music", { ...json.music, src: e.target.value })} />
       </Field>

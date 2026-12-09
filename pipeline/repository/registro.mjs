@@ -31,6 +31,8 @@ export const sincronizar = () => {
     });
     return `  { slug: ${JSON.stringify(s)}, json: json${i}, srt: ${JSON.stringify(leerGuion(s))}, movimientos: { ${movs.join(", ")} } },`;
   });
-  fs.writeFileSync(REGISTRY, `// GENERADO por \`node scripts/reel.mjs sync\`. No editar a mano.\nimport type { Movimiento } from "../template/escenas/movimiento";\nimport { crearMovimiento, type PlanMovimiento } from "../template/escenas/naturales";\n${imports.join("\n")}\n\nexport const reelSources: { slug: string; json: unknown; srt: string; movimientos: Record<string, Movimiento> }[] = [\n${entradas.join("\n")}\n];\n`);
+  const contenido = `// GENERADO por \`node scripts/reel.mjs sync\`. No editar a mano.\nimport type { Movimiento } from "../template/escenas/movimiento";\nimport { crearMovimiento, type PlanMovimiento } from "../template/escenas/naturales";\n${imports.join("\n")}\n\nexport const reelSources: { slug: string; json: unknown; srt: string; movimientos: Record<string, Movimiento> }[] = [\n${entradas.join("\n")}\n];\n`;
+  // solo se escribe si cambió: reescribirlo igual recarga el portal (Vite) a media edición
+  if (!fs.existsSync(REGISTRY) || fs.readFileSync(REGISTRY, "utf8") !== contenido) fs.writeFileSync(REGISTRY, contenido);
   return slugs;
 };

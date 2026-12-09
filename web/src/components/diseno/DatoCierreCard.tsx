@@ -4,7 +4,7 @@ import type { SetCampo } from "./types";
 
 export const DatoCierreCard = ({ json, set }: { json: ReelJson; set: SetCampo }) => (
   <Card title="Dato grande y cierre">
-    <div className="grid gap-4 sm:grid-cols-3">
+    <div className="grid gap-4 @lg:grid-cols-3">
       <Field label="Número">
         <Input value={json.stat.value} onChange={(e) => set("stat", { ...json.stat, value: e.target.value })} />
       </Field>
@@ -15,7 +15,7 @@ export const DatoCierreCard = ({ json, set }: { json: ReelJson; set: SetCampo })
         <Input value={json.stat.caption} onChange={(e) => set("stat", { ...json.stat, caption: e.target.value })} />
       </Field>
     </div>
-    <div className="mt-4 grid gap-4 sm:grid-cols-3">
+    <div className="mt-4 grid gap-4 @lg:grid-cols-3">
       <Field label="Eslogan">
         <Input value={json.endCard.tagline} onChange={(e) => set("endCard", { ...json.endCard, tagline: e.target.value })} />
       </Field>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ReelList } from "./views/ReelList";
-import { ReelEditor } from "./views/ReelEditor";
-import type { Paso } from "./components/ui/Stepper";
+import { EditorShell } from "./editor/EditorShell";
+import type { Pestana } from "./editor/contexto";
 import { useTheme } from "./hooks/useTheme";
 import { ThemeToggle } from "./components/ui/ThemeToggle";
 
@@ -19,7 +19,12 @@ const useHash = () => {
 export const App = () => {
   const hash = useHash();
   const { preferencia, cambiar } = useTheme();
-  const m = hash.match(/^#\/reel\/([a-z0-9-]+)(?:\/(idea|guion|diseno|audio|render))?$/);
+  const m = hash.match(/^#\/reel\/([a-z0-9-]+)(?:\/(idea|guion|diseno|audio|render|exportar))?$/);
+  // el editor de un reel ocupa toda la ventana, sin el encabezado de la lista
+  if (m) {
+    const pestana = (m[2] === "render" ? "exportar" : (m[2] ?? "guion")) as Pestana;
+    return <EditorShell key={m[1]} slug={m[1]} pestana={pestana} />;
+  }
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-10 border-b border-border bg-surface/85 backdrop-blur">
@@ -36,7 +41,7 @@ export const App = () => {
         </div>
       </header>
       <main className="mx-auto max-w-7xl px-6 py-8">
-        {m ? <ReelEditor key={m[1]} slug={m[1]} paso={(m[2] ?? "idea") as Paso} /> : <ReelList />}
+        <ReelList />
       </main>
     </div>
   );

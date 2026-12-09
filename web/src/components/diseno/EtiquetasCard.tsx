@@ -13,7 +13,7 @@ export const EtiquetasCard = ({ json, frases, set }: { json: ReelJson; frases: n
       {json.labels.length === 0 && <p className="text-sm text-text-muted">Sin etiquetas.</p>}
       <div className="space-y-3">
         {json.labels.map((l, i) => (
-          <div key={i} className="grid gap-3 rounded-lg border border-border p-3 sm:grid-cols-[1fr_1fr_auto]">
+          <div key={i} className="grid gap-3 rounded-lg border border-border p-3 @lg:grid-cols-[1fr_1fr_auto]">
             <Field label="Texto">
               <Input value={l.text} onChange={(e) => setLabel(i, { text: e.target.value })} />
             </Field>

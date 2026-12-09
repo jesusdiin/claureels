@@ -14,5 +14,3 @@ export { ThemeToggle } from "./ThemeToggle";
 export { EmptyState } from "./EmptyState";
 export { LogPanel } from "./LogPanel";
 export { PageHeader } from "./PageHeader";
-export { Stepper } from "./Stepper";
-export type { Estado, Paso } from "./Stepper";

@@ -8,6 +8,7 @@ export const useJob = () => {
   const [lineas, setLineas] = useState<string[]>([]);
   const [estado, setEstado] = useState<EstadoJob>("inactivo");
   const [error, setError] = useState<string | null>(null);
+  const [etapa, setEtapa] = useState<Etapa | null>(null);
   const fuente = useRef<EventSource | null>(null);
 
   useEffect(() => () => fuente.current?.close(), []);
@@ -15,6 +16,7 @@ export const useJob = () => {
   const lanzar = async (slug: string, etapa: Etapa, seg?: number) => {
     setError(null);
     setLineas([]);
+    setEtapa(etapa);
     setEstado("ejecutando");
     try {
       const { jobId } = await api.lanzar(slug, etapa, seg);
@@ -36,5 +38,5 @@ export const useJob = () => {
     }
   };
 
-  return { lineas, estado, error, lanzar, ocupado: estado === "ejecutando" };
+  return { lineas, estado, error, etapa, lanzar, ocupado: estado === "ejecutando" };
 };

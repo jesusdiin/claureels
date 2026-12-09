@@ -34,7 +34,36 @@
   --danger: #f87171;
 }
 
+/*
+ * Editor de video (#/reel/…): siempre oscuro, con la misma paleta azul de la lista en modo oscuro. Redefine
+ * los mismos tokens, así los controles de components/ui la toman sin cambiar; suma los de las pistas.
+ */
+.editor {
+  color-scheme: dark;
+  --canvas: #0a1020;
+  --surface: #0f172a;
+  --surface-alt: #16213a;
+  --border: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+  --accent-soft: #172554;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --playhead: #93c5fd;
+  --pista-frase: #2563eb;
+  --pista-voz: #34d399;
+  --pista-musica: #818cf8;
+}
+
 @theme inline {
+  --color-canvas: var(--canvas);
+  --color-playhead: var(--playhead);
+  --color-pista-frase: var(--pista-frase);
+  --color-pista-voz: var(--pista-voz);
+  --color-pista-musica: var(--pista-musica);
   --color-surface: var(--surface);
   --color-surface-alt: var(--surface-alt);
   --color-border: var(--border);
@@ -59,3 +88,16 @@ input[type="radio"] {
   accent-color: var(--accent);
 }
 
+
+/* Dentro del editor, las tarjetas son secciones compactas de panel (sin sombra ni aire de página). */
+.editor .tarjeta {
+  padding: 0.875rem;
+  border-radius: 0.5rem;
+  box-shadow: none;
+  background: var(--surface-alt);
+}
+
+/* Botón primario sobre azul: texto blanco. */
+.editor .boton-primario {
+  color: #ffffff;
+}

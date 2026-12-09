@@ -5,7 +5,7 @@ import type { SetCampo } from "./types";
 
 export const EscenaCard = ({ json, set }: { json: ReelJson; set: SetCampo }) => (
   <Card title="Escena y grabación">
-    <div className="grid gap-4 sm:grid-cols-3">
+    <div className="grid gap-4 @lg:grid-cols-3">
       <Field label="Clientes en la fila">
         <Input type="number" min={0} value={json.queue ?? 0} onChange={(e) => set("queue", Number(e.target.value))} />
       </Field>
@@ -16,7 +16,7 @@ export const EscenaCard = ({ json, set }: { json: ReelJson; set: SetCampo }) => 
         <input type="checkbox" checked={!!json.night} onChange={(e) => set("night", e.target.checked)} /> Escena de noche
       </label>
     </div>
-    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+    <div className="mt-4 grid gap-4 @lg:grid-cols-2">
       <Field label="Grabación">
         <Select
           value={json.recording.kind}

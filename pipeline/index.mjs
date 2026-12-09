@@ -25,3 +25,4 @@ export * from "./services/ilustracion.mjs";
 export * from "./services/movimiento.mjs";
 export * from "./services/voz.mjs";
 export * from "./services/render.mjs";
+export * from "./services/portada.mjs";

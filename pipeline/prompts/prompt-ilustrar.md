@@ -29,7 +29,7 @@ Requisitos técnicos:
 - Cada objeto que nombra la frase debe aparecer de forma reconocible, no como símbolo genérico. Si la frase nombra un animal, un fruto, un lugar o una persona, dibújalo con sus rasgos principales.
 - Personas: solo las de PERSONAJES. Cada personaje va en su propio <g id="obj-<nombre>" data-tipo="persona"> (p. ej. obj-hakam, obj-monje-anciano), de cuerpo entero o medio cuerpo según el encuadre, con proporciones naturales, rostro sencillo (ojos, cejas y nariz, sin caricatura) y la ropa y rasgos descritos. Deben estar HACIENDO la acción de la escena (brazos en posición de verter, pesar, cargar o conversar, cuerpo girado hacia lo que hacen), no de pie inmóviles mirando al frente. Sin personajes, no dibujes personas.
 - Formato vertical a pantalla completa: la ilustración cubre todo el lienzo de 1080×1920, sin bordes ni marcos. El fondo llega hasta los bordes.
-- Composición: el contenido principal ocupa el tercio central (protagonistas grandes, entre y≈600 y y≈1500); en la franja superior (y=0 a 420) deja espacio libre o un fondo sencillo, porque ahí van los subtítulos. La franja inferior (y≈1500 a 1920) es primer plano con detalle (objetos de la escena, manos, textura del suelo o la mesa), nunca una superficie lisa vacía.
+- Composición: {{COMPOSICION}}
 - Paleta cálida de la marca: café, caramelo, crema, verde hoja y un acento azul noche o rojo cereza cuando haga falta. No uses negro puro en el fondo.
 - Sin texto escrito dentro de la ilustración (ni letras ni números).
 - Agrupado obligatorio: cada figura u objeto (animal, persona, planta, taza, libro, fruto) va dentro de UN solo <g> que contenga todas sus partes. No dejes partes de un objeto sueltas en el nivel superior. Fondos (cielo, colinas, campo) también van en grupos.

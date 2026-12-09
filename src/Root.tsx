@@ -1,6 +1,7 @@
 import React from "react";
 import { Composition } from "remotion";
 import { ReelTemplate } from "./template/ReelTemplate";
+import { Portada } from "./template/Portada";
 import { buildReelSpec, type ReelJson } from "./template/reelSpec";
 import { reelSources } from "./reels/registry.gen";
 import type { ReelSpec } from "./template/types";
@@ -21,6 +22,7 @@ for (const s of reelSources) {
 
 // Se pasa solo el id como prop (los props deben ser serializables).
 const ReelById: React.FC<{ reelId: string }> = ({ reelId }) => <ReelTemplate spec={reels.find((r) => r.id === reelId)!} />;
+const PortadaById: React.FC<{ reelId: string }> = ({ reelId }) => <Portada portada={reels.find((r) => r.id === reelId)!.portada!} />;
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -36,5 +38,20 @@ export const RemotionRoot: React.FC = () => (
         defaultProps={{ reelId: spec.id }}
       />
     ))}
+    {/* portada (miniatura) de cada Reel que ya tiene su ilustración: un solo fotograma */}
+    {reels
+      .filter((spec) => spec.portada)
+      .map((spec) => (
+        <Composition
+          key={`${spec.id}Portada`}
+          id={`${spec.id}Portada`}
+          component={PortadaById}
+          durationInFrames={1}
+          fps={FPS}
+          width={W}
+          height={H}
+          defaultProps={{ reelId: spec.id }}
+        />
+      ))}
   </>
 );

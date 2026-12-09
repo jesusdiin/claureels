@@ -11,6 +11,7 @@ const POR_TAREA = {
   guion: { modelo: "sonnet", esfuerzo: "low", sistema: "Eres guionista de videos cortos. Respondes solo con el JSON que se te pide." },
   escenas: { modelo: "sonnet", esfuerzo: "low", sistema: "Eres director de arte. Respondes solo con el JSON que se te pide." },
   movimiento: { modelo: "sonnet", esfuerzo: "low", sistema: "Eres animador. Respondes solo con el JSON que se te pide." },
+  portada: { modelo: "sonnet", esfuerzo: "low", sistema: "Eres director de arte de portadas para redes. Respondes solo con el JSON que se te pide." },
   ilustrar: { modelo: "", esfuerzo: "medium", sistema: "Eres ilustrador de vectores. Respondes solo con el SVG que se te pide." },
 };
 

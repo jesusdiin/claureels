@@ -1,4 +1,4 @@
-import { describirEscenas, generarGuion, ilustrarFrase, ilustrarTodas, moverFrase, moverTodas, render, still, voz } from "../../../pipeline/index.mjs";
+import { describirEscenas, generarGuion, generarPortada, ilustrarFrase, ilustrarTodas, moverFrase, moverTodas, render, still, voz } from "../../../pipeline/index.mjs";
 import { HttpError } from "../../helpers/errores.mjs";
 import { slugDe } from "../../helpers/slug.mjs";
 import { crearJob } from "../../jobs/trabajos.mjs";
@@ -51,6 +51,17 @@ export const rutasProcesos = [
     const seg = Number(body.seg ?? 0);
     if (!(seg >= 0)) throw new HttpError(400, "Segundo no válido");
     return { jobId: crearJob(`still ${slug} @${seg}s`, (onLine) => still(slug, seg, { onLine })).id };
+  }],
+
+  // Portada (miniatura): título, escena y dibujo con Claude, y composición con Remotion.
+  ["POST", /^\/api\/reels\/([a-z0-9-]+)\/portada$/, async ([, slug]) => {
+    slugDe(slug);
+    return { jobId: crearJob(`portada ${slug}`, (onLine) => generarPortada(slug, { onLine })).id };
+  }],
+  // Solo vuelve a componer la portada con el título guardado (sin Claude).
+  ["POST", /^\/api\/reels\/([a-z0-9-]+)\/portada-texto$/, async ([, slug]) => {
+    slugDe(slug);
+    return { jobId: crearJob(`portada ${slug} (texto)`, (onLine) => generarPortada(slug, { onLine, soloTexto: true })).id };
   }],
 
   ["POST", /^\/api\/reels\/([a-z0-9-]+)\/render$/, async ([, slug]) => {

@@ -47,6 +47,8 @@ export type ReelSpec = {
   escena?: "cafe" | "motivos" | "ninguna";
   /** motivo que aparece al empezar cada frase (segundos absolutos) */
   motivos?: { at: number; until: number; motivo: string; objeto?: string; widget?: import("./escenas/widgets").Widget; ilustracion?: string; movimiento?: import("./escenas/movimiento").Movimiento }[];
+  /** portada (miniatura) del Reel, si ya se generó su ilustración */
+  portada?: import("./Portada").PortadaSpec;
   /** cuántas personas hay en la fila del café */
   queue?: number;
   /** puerta con calle de noche */

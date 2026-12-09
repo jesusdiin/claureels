@@ -17,10 +17,13 @@ export const resumen = (slug) => {
     tieneVoz: fs.existsSync(path.join(ROOT, "public", slug, "voz.mp3")),
     vozEstado: estadoVoz(slug), // none | ok | stale | unknown
     tieneRender: fs.existsSync(path.join(ROOT, "out", `boba-reel-${slug}.mp4`)),
+    tienePortada: fs.existsSync(path.join(ROOT, "out", `portada-${slug}.png`)),
     // una marca por frase: ¿ya tiene su ilustración (SVG) generada?
     svgs: Array.from({ length: v.cues }, (_, i) => svgDeFrase(slug, i + 1)),
     ilustraciones: Array.from({ length: v.cues }, (_, i) => fs.existsSync(path.join(ROOT, "public", slug, "escenas", `${svgDeFrase(slug, i + 1)}.svg`))),
-    // una marca por frase: ¿ya tiene su movimiento (código en reels/<slug>/movimiento/NN.ts)?
-    movimientos: Array.from({ length: v.cues }, (_, i) => fs.existsSync(path.join(ROOT, "reels", slug, "movimiento", `${svgDeFrase(slug, i + 1)}.ts`))),
+    // una marca por frase: ¿ya tiene su movimiento (plan NN.json, o código NN.ts en reels antiguos)?
+    movimientos: Array.from({ length: v.cues }, (_, i) =>
+      ["json", "ts"].some((ext) => fs.existsSync(path.join(ROOT, "reels", slug, "movimiento", `${svgDeFrase(slug, i + 1)}.${ext}`))),
+    ),
   };
 };

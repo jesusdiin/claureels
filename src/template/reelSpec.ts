@@ -24,6 +24,8 @@ export type ReelJson = {
   night?: boolean;
   /** fondo: la barra ("cafe", por defecto para los Reels existentes), motivos por frase o liso */
   escena?: "cafe" | "motivos" | "ninguna";
+  /** portada (miniatura): título y escena que escribió Claude a partir del guion, y su ilustración (public/<slug>/portada.svg) */
+  portada?: { titulo: string; protagonista?: string; personajes?: string[]; descripcion?: string; ilustracion?: string };
   /** motivo que aparece al empezar una frase; sigue vigente hasta el siguiente */
   motivos?: { cue: number; offset?: number; motivo: string; descripcion?: string; titulo?: string; protagonista?: string; personajes?: string[]; encuadre?: string; objeto?: string; widget?: import("./escenas/widgets").Widget; ilustracion?: string }[];
   phoneIn: TimeRef;
@@ -117,5 +119,6 @@ export const buildReelSpec = (slug: string, json: ReelJson, srt: string, movimie
     endCard: json.endCard,
     music: json.music,
     voice: json.voice,
+    portada: json.portada?.ilustracion ? { titulo: json.portada.titulo ?? "", ilustracion: json.portada.ilustracion } : undefined,
   };
 };

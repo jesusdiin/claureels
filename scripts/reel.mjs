@@ -8,6 +8,7 @@ import { describirEscenas } from "../pipeline/services/escenas.mjs";
 import { voz } from "../pipeline/services/voz.mjs";
 import { sincronizar } from "../pipeline/repository/registro.mjs";
 import { render, still } from "../pipeline/services/render.mjs";
+import { generarPortada } from "../pipeline/services/portada.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -55,11 +56,14 @@ export const cli = async (cmd, a, b) => {
     }
     case "voz": need(a); return voz(a, { onLine: log });
     case "sync": return log(`✓ registro: ${sincronizar().join(", ")}`);
+    case "portada":
+      need(a);
+      return generarPortada(a, { onLine: log, soloTexto: b === "--texto" }).then((r) => log(`✓ portada${r.titulo ? ` "${r.titulo}"` : ""}: ${r.archivo}`));
     case "still": need(a); return still(a, b, { onLine: log });
     case "render": need(a); return render(a, { onLine: log });
     case "todo": need(a); await voz(a, { onLine: log }); return render(a, { onLine: log });
     default:
-      log("Uso: node scripts/reel.mjs <new|guion|describir|ilustrar|mover|voz|sync|still|render|todo> <slug> [...]");
+      log("Uso: node scripts/reel.mjs <new|guion|describir|ilustrar|mover|voz|sync|still|portada|render|todo> <slug> [...]");
       if (cmd) process.exitCode = 1;
   }
 };

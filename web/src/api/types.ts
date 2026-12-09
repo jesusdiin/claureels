@@ -14,6 +14,7 @@ export type Resumen = {
   tieneVoz: boolean;
   vozEstado: VozEstado;
   tieneRender: boolean;
+  tienePortada: boolean;
 };
 export type Detalle = Resumen & { json: ReelJson; srt: string };
 export type Propuesta = {
@@ -28,4 +29,4 @@ export type Propuesta = {
   json: Partial<ReelJson> | null;
 };
 /** Procesos que lanzan un trabajo en el servidor (con log en vivo). */
-export type Etapa = "voz" | "still" | "render" | "describir" | "ilustrar" | "mover";
+export type Etapa = "voz" | "still" | "render" | "describir" | "ilustrar" | "mover" | "portada" | "portada-texto";

@@ -13,6 +13,7 @@ Cada Reel es una carpeta en `reels/<slug>/`:
     npm run reel:guion -- <slug> "<idea>"      # guion.srt con Claude Code (claude -p)
     npm run reel -- describir <slug> [n]       # qué se ve en cada frase (guía del ilustrador)
     npm run reel -- ilustrar <slug> [n]        # SVG de cada frase a partir de su escena
+    npm run reel -- portada <slug> [--texto]   # miniatura 1080×1920 en out/portada-<slug>.png (--texto: solo recompone con el título guardado)
     npm run reel:voz -- <slug>                 # public/<slug>/voz.mp3 con ElevenLabs
     npm run reel:still -- <slug> 12            # fotograma PNG en out/ para revisar
     npm run reel:render -- <slug>              # → out/boba-reel-<slug>.mp4
@@ -37,7 +38,7 @@ Los `NN.ts` de reels antiguos siguen funcionando hasta que se regenere el movimi
 
 ## Estructura del proyecto
 
-    scripts/reel.mjs          CLI: solo despacha comandos (new, guion, voz, still, render, todo, ilustrar, mover)
+    scripts/reel.mjs          CLI: solo despacha comandos (new, guion, voz, still, portada, render, todo, ilustrar, mover)
     pipeline/                 lógica del pipeline, compartida por la CLI y el portal
       repository/             leer y escribir reel.json, guion.srt y el registro de composiciones
       services/               guion, ilustración, movimiento, voz y render

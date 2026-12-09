@@ -29,8 +29,8 @@ export const RenderStep = ({ slug, detalle, sucio, json, refrescar }: PasoProps 
   const vozDesfasada = !!json.voice && detalle.vozEstado !== "ok";
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
-      <div className="space-y-6">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="min-w-0 space-y-6">
         <Card title="Fotograma de control">
           <p className="mb-3 text-xs text-text-muted">Revisa un momento del Reel antes de renderizar todo.</p>
           <div className="flex items-end gap-2">
@@ -56,7 +56,7 @@ export const RenderStep = ({ slug, detalle, sucio, json, refrescar }: PasoProps 
         </Card>
       </div>
 
-      <div className="space-y-6">
+      <div className="min-w-0 space-y-6">
         <Card title="Fotograma">
           {fotoVersion ? (
             <img src={fotoUrl} alt={`Fotograma del segundo ${seg}`} className="w-full rounded-lg" />

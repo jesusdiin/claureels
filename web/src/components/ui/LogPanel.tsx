@@ -3,6 +3,10 @@ import { useEffect, useRef } from "react";
 /** Líneas con prefijo "@<n> " vienen de un trabajo en paralelo: van a la columna n. */
 const CARRIL = /^@(\d+) (.*)$/;
 
+/** Códigos de color de la terminal (Remotion, npx): no se muestran. */
+// eslint-disable-next-line no-control-regex
+const ANSI = /\x1b\[[0-9;]*[A-Za-z]/g;
+
 type Columna = { carril: number; lineas: string[] };
 
 const separar = (lineas: string[]) => {
@@ -38,8 +42,8 @@ const Desplazable = ({ lineas, className }: { lineas: string[]; className: strin
     ref.current?.scrollTo({ top: ref.current.scrollHeight });
   }, [lineas]);
   return (
-    <pre ref={ref} className={`overflow-auto whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-text-muted ${className}`}>
-      {lineas.join("\n")}
+    <pre ref={ref} className={`min-w-0 max-w-full overflow-auto whitespace-pre-wrap font-mono text-xs leading-relaxed text-text-muted [overflow-wrap:anywhere] ${className}`}>
+      {lineas.join("\n").replace(ANSI, "")}
     </pre>
   );
 };

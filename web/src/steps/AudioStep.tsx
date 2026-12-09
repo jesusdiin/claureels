@@ -28,7 +28,7 @@ export const AudioStep = ({ slug, detalle, json, setJson, sucio, refrescar, ir }
   const tieneVoz = detalle.tieneVoz;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] [&>*]:min-w-0">
       <Card title="Voz en off">
         <p className={`text-sm ${aviso.tono}`}>{aviso.texto}</p>
         {sucio && <p className="mt-3 text-xs text-warning">Guarda los cambios del guion antes de generar la voz.</p>}

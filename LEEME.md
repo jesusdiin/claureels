@@ -53,9 +53,9 @@ Los `NN.ts` de reels antiguos siguen funcionando hasta que se regenere el movimi
       helpers/                errores HTTP, lectura del body, slug
     web/src/                  portal React
       api/                    cliente de la API por dominio (reels, jobs, urls)
-      views/                  pantallas: lista de Reels y editor
-      components/diseno/      tarjetas del paso de diseño
-      steps/                  pasos del flujo
+      views/                  lista de Reels
+      editor/                 editor de video: EditorShell, Visor, Inspector, timeline/ (pistas) y paneles/
+      components/diseno/      formularios del panel Diseño
     src/template/             plantilla Remotion
       escenas/                escenas por familia (cafe, taller), piezas dibujadas y movimiento
       overlays/               subtítulos, etiquetas de datos y cierre

@@ -1,4 +1,4 @@
-import { describirEscenas, generarGuion, generarPortada, ilustrarFrase, ilustrarTodas, moverFrase, moverTodas, render, still, voz } from "../../../pipeline/index.mjs";
+import { describirEscenas, generarGuion, idPerfilDe, leerPerfil, generarPortada, ilustrarFrase, ilustrarTodas, moverFrase, moverTodas, render, still, voz } from "../../../pipeline/index.mjs";
 import { HttpError } from "../../helpers/errores.mjs";
 import { slugDe } from "../../helpers/slug.mjs";
 import { crearJob } from "../../jobs/trabajos.mjs";
@@ -38,7 +38,8 @@ export const rutasProcesos = [
   // Pide un guion a Claude Code. No escribe: el usuario lo revisa y luego lo guarda con PUT.
   ["POST", /^\/api\/reels\/([a-z0-9-]+)\/guion\/propuesta$/, async ([, slug], _res, body) => {
     slugDe(slug);
-    return generarGuion(body.idea, { excluir: slug });
+    // el perfil elegido en el editor, aunque todavía no esté guardado
+    return generarGuion(body.idea, { excluir: slug, perfil: leerPerfil(body.perfil || idPerfilDe(slug)) });
   }],
 
   ["POST", /^\/api\/reels\/([a-z0-9-]+)\/voz$/, async ([, slug]) => {

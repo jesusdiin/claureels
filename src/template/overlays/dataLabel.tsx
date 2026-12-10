@@ -1,12 +1,14 @@
 import React from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { C, FONT } from "../../theme";
+import { FONT } from "../../theme";
+import { useColores } from "../marca";
 
 import type { DataLabel as DL } from "../types";
 import { clamp } from "./clamp";
 
 /** Etiqueta de datos: pastilla en tinta, texto crema y número en caramelo. */
 export const DataLabel: React.FC<{ label: DL }> = ({ label }) => {
+  const c = useColores();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const inF = label.at * fps;
@@ -23,7 +25,7 @@ export const DataLabel: React.FC<{ label: DL }> = ({ label }) => {
           height: 88,
           padding: "0 38px",
           borderRadius: 44,
-          background: C.ink,
+          background: c.tinta,
           boxShadow: "0 14px 30px rgba(15,5,3,0.45), inset 0 0 0 2px rgba(201,138,92,0.35)",
           display: "flex",
           alignItems: "center",
@@ -31,14 +33,14 @@ export const DataLabel: React.FC<{ label: DL }> = ({ label }) => {
           fontFamily: FONT,
           fontWeight: 700,
           fontSize: 40,
-          color: C.creamText,
+          color: c.textoClaro,
           transform: `translateY(${(1 - s) * 30}px) scale(${0.7 + 0.3 * s})`,
           opacity: Math.min(s * 1.4, 1) * out,
           whiteSpace: "nowrap",
         }}
       >
         <span>{label.text}</span>
-        {label.value && <span style={{ color: C.caramel }}>{label.value}</span>}
+        {label.value && <span style={{ color: c.acento }}>{label.value}</span>}
       </div>
     </AbsoluteFill>
   );

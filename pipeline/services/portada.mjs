@@ -7,7 +7,9 @@ import { parseFrasesSrt } from "../helpers/srt.mjs";
 import { pascal } from "../helpers/nombres.mjs";
 import { pedirAClaude } from "../utils/claude.mjs";
 import { correr } from "../utils/proceso.mjs";
-import { PALABRAS_PROHIBIDAS } from "../validators/tono.mjs";
+import { palabrasProhibidasDe } from "../validators/tono.mjs";
+import { aplicarPerfil, esOrganico } from "../helpers/perfil-prompt.mjs";
+import { leerPerfil, perfilDe } from "../repository/perfiles.mjs";
 import { nombraPersonas, palabras } from "../validators/escena.mjs";
 import { textoEscena } from "./escenas.mjs";
 import { dibujarSvg } from "./ilustracion.mjs";
@@ -24,19 +26,19 @@ const CAMPOS = ["titulo", "protagonista", "accion", "entorno", "luz", "encuadre"
 
 export const archivoPortada = (slug) => path.join(ROOT, "out", `portada-${slug}.png`);
 
-/** Errores del título de portada (vacío, largo, venta). */
-export const revisarTituloPortada = (titulo) => {
+/** Errores del título de portada (vacío, largo, palabras prohibidas del perfil). */
+export const revisarTituloPortada = (titulo, perfil = leerPerfil()) => {
   const t = String(titulo ?? "").trim();
   const n = palabras(t);
   const errores = [];
   if (n < MIN_PALABRAS_TITULO || n > MAX_PALABRAS_TITULO) errores.push(`el título tiene ${n} palabras; deben ser de ${MIN_PALABRAS_TITULO} a ${MAX_PALABRAS_TITULO}`);
-  const venta = PALABRAS_PROHIBIDAS.exec(t);
-  if (venta) errores.push(`el título usa "${venta[0]}", que suena a venta`);
+  const venta = palabrasProhibidasDe(perfil)?.exec(t);
+  if (venta) errores.push(`el título usa "${venta[0]}", ${esOrganico(perfil) ? "que suena a venta" : "que está entre las palabras prohibidas del perfil"}`);
   return errores;
 };
 
 /** Lee la respuesta de Claude: la portada o los errores. */
-export const interpretarPortada = (texto) => {
+export const interpretarPortada = (texto, perfil = leerPerfil()) => {
   let p;
   try {
     p = JSON.parse(texto.slice(texto.indexOf("{"), texto.lastIndexOf("}") + 1));
@@ -46,7 +48,7 @@ export const interpretarPortada = (texto) => {
   const errores = [];
   const faltan = CAMPOS.filter((c) => !String(p?.[c] ?? "").trim());
   if (faltan.length) errores.push(`faltan ${faltan.join(", ")}`);
-  errores.push(...revisarTituloPortada(p.titulo));
+  errores.push(...revisarTituloPortada(p.titulo, perfil));
   const personajes = Array.isArray(p.personajes) ? p.personajes.map((x) => String(x ?? "").trim()).filter(Boolean) : [];
   if (!personajes.length && nombraPersonas(`${p.protagonista} ${p.accion}`)) errores.push('la escena muestra personas: "personajes" no puede ir vacío');
   return {
@@ -69,17 +71,21 @@ export const idearPortada = async (slug, { onLine = () => {} } = {}) => {
       return `${k + 1}. "${t}"${d ? `\n   escena: ${d}` : ""}`;
     })
     .join("\n");
-  const base = fs
-    .readFileSync(PROMPT_PORTADA, "utf8")
-    .replace("{{IDEA}}", () => reel.idea?.trim() || "(sin idea escrita; guíate por el guion)")
-    .replace("{{FRASES}}", () => frases);
+  const perfil = perfilDe(slug);
+  const base = aplicarPerfil(
+    fs
+      .readFileSync(PROMPT_PORTADA, "utf8")
+      .replace("{{IDEA}}", () => reel.idea?.trim() || "(sin idea escrita; guíate por el guion)")
+      .replace("{{FRASES}}", () => frases),
+    perfil,
+  );
   let errores = [];
   for (let intento = 1; intento <= 2; intento++) {
     onLine(`… portada: pensando el título y la escena${intento > 1 ? ` (intento ${intento})` : ""}`);
     const correccion = errores.length ? `Tu respuesta anterior no pasó la revisión. Corrige esto:\n- ${errores.join("\n- ")}` : "";
     const { code, stdout } = await pedirAClaude(base.replace("{{CORRECCION}}", () => correccion), { tarea: "portada" });
     if (code !== 0) throw new Error(`claude -p terminó con código ${code}`);
-    const r = interpretarPortada(stdout);
+    const r = interpretarPortada(stdout, perfil);
     if (!r.errores.length) {
       onLine(`✓ portada: "${r.portada.titulo}" · ${r.portada.protagonista}`);
       return r.portada;
@@ -107,6 +113,7 @@ export const ilustrarPortada = async (slug, portada, { onLine = () => {} } = {})
       numero: "portada",
       composicion: COMPOSICION_PORTADA,
       etiqueta: "portada",
+      perfil: perfilDe(slug),
     },
     { onLine },
   );

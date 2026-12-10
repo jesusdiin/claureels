@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Img, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { C, FONT } from "../../theme";
+import { FONT } from "../../theme";
+import { useColores } from "../marca";
 
 /** Cierre en crema con logotipo, eslogan y botón. */
 export const EndCard: React.FC<{ from: number; logo?: string; tagline: string; cta: string; fine: string }> = ({
@@ -10,6 +11,7 @@ export const EndCard: React.FC<{ from: number; logo?: string; tagline: string; c
   cta,
   fine,
 }) => {
+  const c = useColores();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const f0 = from * fps;
@@ -23,7 +25,7 @@ export const EndCard: React.FC<{ from: number; logo?: string; tagline: string; c
     <AbsoluteFill>
       <AbsoluteFill
         style={{
-          background: C.cream,
+          background: c.crema,
           clipPath: `circle(${wipe * 130}% at 50% 62%)`,
         }}
       />
@@ -46,7 +48,7 @@ export const EndCard: React.FC<{ from: number; logo?: string; tagline: string; c
             top: 1080,
             fontWeight: 700,
             fontSize: 54,
-            color: C.ink,
+            color: c.tinta,
             opacity: tg,
             transform: `translateY(${(1 - tg) * 20}px)`,
           }}
@@ -60,8 +62,8 @@ export const EndCard: React.FC<{ from: number; logo?: string; tagline: string; c
             height: 110,
             padding: "0 56px",
             borderRadius: 55,
-            background: C.ink,
-            color: C.creamText,
+            background: c.tinta,
+            color: c.textoClaro,
             fontWeight: 700,
             fontSize: 46,
             display: "flex",

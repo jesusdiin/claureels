@@ -6,6 +6,8 @@ import { pedirAClaude } from "../utils/claude.mjs";
 import { revisarPersonajes, revisarPertinencia, revisarProtagonista, revisarSvg } from "../validators/svg.mjs";
 import { moverFrase } from "./movimiento.mjs";
 import { PARALELO, enParalelo } from "../utils/paralelo.mjs";
+import { aplicarPerfil } from "../helpers/perfil-prompt.mjs";
+import { leerPerfil, perfilDe } from "../repository/perfiles.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -35,10 +37,11 @@ export const COMPOSICION_FRASE =
  * Devuelve el SVG; no guarda nada.
  */
 export const dibujarSvg = async (
-  { frase, protagonista, personajes = [], escena, anterior, siguiente, idea, numero, composicion = COMPOSICION_FRASE, etiqueta },
+  { frase, protagonista, personajes = [], escena, anterior, siguiente, idea, numero, composicion = COMPOSICION_FRASE, etiqueta, perfil = leerPerfil() },
   { onLine = () => {} } = {},
 ) => {
-  const plantilla = fs
+  const plantilla = aplicarPerfil(
+    fs
     .readFileSync(PROMPT_ILUSTRAR, "utf8")
     .replace("{{FRASE}}", () => frase)
     .replace("{{PROTAGONISTA}}", () => protagonista || "(dedúcelo de la frase: el sustantivo concreto que nombra)")
@@ -48,7 +51,9 @@ export const dibujarSvg = async (
     .replace("{{ESCENA_SIGUIENTE}}", () => siguiente || "(no hay)")
     .replace("{{IDEA}}", () => idea ?? "")
     .replace("{{NUMERO}}", () => String(numero ?? ""))
-    .replace("{{COMPOSICION}}", () => composicion);
+    .replace("{{COMPOSICION}}", () => composicion),
+    perfil,
+  );
   let errores = [];
   for (let intento = 1; intento <= 3; intento++) {
     // la salida de Claude (el SVG) no va al log: solo el avance
@@ -88,6 +93,7 @@ export const ilustrarFrase = async (slug, n, { onLine = () => {} } = {}) => {
       idea: reel.idea,
       numero: n,
       etiqueta: `frase ${n}`,
+      perfil: perfilDe(slug),
     },
     { onLine },
   );

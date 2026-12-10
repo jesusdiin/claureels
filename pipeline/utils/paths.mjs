@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 export const REELS = path.join(ROOT, "reels");
+export const PERFILES = path.join(ROOT, "perfiles");
 export const REGISTRY = path.join(ROOT, "src/reels/registry.gen.ts");
 export const PROMPT = path.join(ROOT, "pipeline/prompts/prompt-guion.md");
 export const FPS = 30; // debe coincidir con src/theme.ts

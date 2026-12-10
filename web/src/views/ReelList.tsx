@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
 import { api, type Resumen } from "../api";
-import { Alert, Badge, Card, EmptyState, Input, Button, PageHeader } from "../components/ui";
+import { Alert, Badge, Card, EmptyState, Input, Button, PageHeader, Select } from "../components/ui";
+import { usePerfiles } from "../hooks/usePerfiles";
 
 export const ReelList = () => {
   const [reels, setReels] = useState<Resumen[] | null>(null);
   const [slug, setSlug] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const { perfiles } = usePerfiles();
+  const [perfil, setPerfil] = useState("boba");
+  const nombrePerfil = (id: string) => perfiles?.find((p) => p.id === id)?.nombre ?? id;
 
   const cargar = () =>
     api
@@ -20,7 +24,7 @@ export const ReelList = () => {
   const crear = async () => {
     setError(null);
     try {
-      const r = await api.crear(slug.trim());
+      const r = await api.crear(slug.trim(), perfil);
       window.location.hash = `#/reel/${r.slug}`;
     } catch (e) {
       setError((e as Error).message);
@@ -31,9 +35,16 @@ export const ReelList = () => {
     <div className="space-y-6">
       <PageHeader
         title="Reels"
-        description="Cada Reel es una carpeta en reels/. Edita aquí y el preview se actualiza al instante."
+        description="Cada Reel es una carpeta en reels/ y usa un perfil de marca: de qué trata, cómo habla y cómo se ve."
         actions={
           <>
+            <Select value={perfil} onChange={(e) => setPerfil(e.target.value)} aria-label="Perfil de marca del reel nuevo" className="w-44">
+              {(perfiles ?? [{ id: "boba", nombre: "Boba & Coffee" }]).map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.nombre || p.id}
+                </option>
+              ))}
+            </Select>
             <Input
               placeholder="nuevo-slug"
               value={slug}
@@ -63,7 +74,9 @@ export const ReelList = () => {
                 <h3 className="truncate text-lg font-semibold text-text group-hover:text-accent">{r.slug}</h3>
                 <span className="shrink-0 text-sm text-text-muted">{r.durationSec ? `${r.durationSec.toFixed(1)} s` : "auto"}</span>
               </div>
-              <p className="mt-1 text-sm text-text-muted">{r.frases} frases en el guion</p>
+              <p className="mt-1 text-sm text-text-muted">
+                {r.frases} frases · {nombrePerfil(r.perfil)}
+              </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Badge tone={r.tieneVoz ? "success" : "neutral"}>Voz</Badge>
                 <Badge tone={r.tieneRender ? "success" : "neutral"}>Render</Badge>

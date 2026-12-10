@@ -1,19 +1,21 @@
 import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
-import { C, FONT } from "../../theme";
+import { FONT } from "../../theme";
+import { useColores } from "../marca";
 import { wordsOf } from "../srt";
 import type { Cue } from "../types";
 import { clamp } from "./clamp";
 
 /** Subtítulos karaoke arriba: palabra actual en caramelo, dichas en color pleno, pendientes tenues. */
 export const Karaoke: React.FC<{ cues: Cue[]; onLight: (t: number) => boolean }> = ({ cues, onLight }) => {
+  const c = useColores();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
   const cue = cues.find((c) => t >= c.start - 0.12 && t < c.end + 0.15);
   if (!cue) return null;
   const light = onLight(t);
-  const base = light ? C.ink : C.creamText;
+  const base = light ? c.tinta : c.textoClaro;
   const inO = interpolate(t, [cue.start - 0.12, cue.start + 0.1], [0, 1], clamp);
   const outO = interpolate(t, [cue.end, cue.end + 0.15], [1, 0], clamp);
   const rise = interpolate(inO, [0, 1], [18, 0]);
@@ -46,7 +48,7 @@ export const Karaoke: React.FC<{ cues: Cue[]; onLight: (t: number) => boolean }>
               style={{
                 display: "inline-block",
                 marginRight: 18,
-                color: active ? C.caramel : base,
+                color: active ? c.acento : base,
                 opacity: active || said ? 1 : 0.32,
                 transform: `scale(${active ? pop : 1})`,
               }}

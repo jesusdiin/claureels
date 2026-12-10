@@ -2,6 +2,7 @@ import { slugValido } from "../pipeline/helpers/nombres.mjs";
 import { REELS } from "../pipeline/utils/paths.mjs";
 import { crearReel, guardarGuion, guardarReel, leerReel } from "../pipeline/repository/reels.mjs";
 import { generarGuion } from "../pipeline/services/guion.mjs";
+import { perfilDe } from "../pipeline/repository/perfiles.mjs";
 import { moverFrase, moverTodas } from "../pipeline/services/movimiento.mjs";
 import { ilustrarFrase, ilustrarTodas } from "../pipeline/services/ilustracion.mjs";
 import { describirEscenas } from "../pipeline/services/escenas.mjs";
@@ -23,14 +24,14 @@ export const cli = async (cmd, a, b) => {
   };
   switch (cmd) {
     case "new":
-      crearReel(a);
+      crearReel(a, b ? { perfil: b } : {});
       return log(`✓ reels/${a}/ creado. Edita reel.json y guion.srt, o genera el guion con: guion ${a} "<idea>"`);
     case "guion": {
       need(a);
       log("… pidiendo el guion a Claude Code");
       const idea = leerReel(a).idea;
       if (!idea) throw new Error(`reels/${a}/reel.json no tiene "idea".`);
-      const r = await generarGuion(idea, { onLine: log, excluir: a });
+      const r = await generarGuion(idea, { onLine: log, excluir: a, perfil: perfilDe(a) });
       if (!r.ok) {
         const propuesta = path.join(REELS, a, "guion.propuesta.srt");
         fs.writeFileSync(propuesta, r.srt + "\n");

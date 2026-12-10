@@ -19,6 +19,8 @@ export * from "./validators/movimiento.mjs";
 export * from "./validators/escena.mjs";
 export * from "./repository/reels.mjs";
 export * from "./repository/registro.mjs";
+export * from "./repository/perfiles.mjs";
+export * from "./helpers/perfil-prompt.mjs";
 export * from "./services/guion.mjs";
 export * from "./services/escenas.mjs";
 export * from "./services/ilustracion.mjs";

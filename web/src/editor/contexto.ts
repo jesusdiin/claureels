@@ -28,6 +28,8 @@ export type Editor = {
   refrescar: () => void;
   ir: (p: Pestana) => void;
 
+  /** perfil de marca del borrador (del registro) */
+  perfil: Partial<import("../../../src/template/perfil").Perfil>;
   /** spec del borrador (el mismo que usa el render) o el error que impide armarlo */
   spec: ReelSpec | null;
   errorSpec: string | null;

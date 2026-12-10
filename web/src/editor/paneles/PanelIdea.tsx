@@ -24,7 +24,7 @@ export const PanelIdea = () => {
     setPropuesta(null);
     setUsada(false);
     try {
-      setPropuesta(await api.propuesta(slug, idea));
+      setPropuesta(await api.propuesta(slug, idea, json.perfil));
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -33,7 +33,8 @@ export const PanelIdea = () => {
   };
   const usar = (p: Propuesta) => {
     setCues(parseSrt(p.srt));
-    setJson({ ...json, ...(p.json as Partial<ReelJson>), idea, hookLabel: undefined });
+    // la propuesta trae el perfil con que se escribió; se conserva el del borrador
+    setJson({ ...json, ...(p.json as Partial<ReelJson>), perfil: json.perfil, idea, hookLabel: undefined });
     seleccionar(null);
     setUsada(true);
   };

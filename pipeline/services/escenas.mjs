@@ -7,6 +7,8 @@ import { MIN_PALABRAS_ESCENA, nombraPersonas, palabras } from "../validators/esc
 import { revisarVariedad } from "../validators/variedad.mjs";
 import { MOTIVO_NAMES } from "../helpers/catalogo.mjs";
 import { PARALELO, enParalelo } from "../utils/paralelo.mjs";
+import { aplicarPerfil } from "../helpers/perfil-prompt.mjs";
+import { perfilDe } from "../repository/perfiles.mjs";
 
 /** Motivo vigente en la frase n: el suyo o el de la última frase anterior que tenga uno. */
 const motivoEn = (motivos, n) => motivos.filter((m) => m.cue <= n).sort((a, b) => b.cue - a.cue)[0];
@@ -59,12 +61,15 @@ export const armarPromptEscenas = (slug, numeros) => {
     pide.length === 1
       ? `TAREA: describe SOLO la escena de la frase ${pide[0]}. Lee las demás para mantener la continuidad y no repetir la escena de al lado, pero responde con un solo elemento.`
       : `TAREA: describe las escenas de las frases ${pide[0]} a ${pide[pide.length - 1]}, una por frase. Lee el guion completo para mantener la continuidad y no repetir escenas seguidas.`;
-  const prompt = fs
+  const prompt = aplicarPerfil(
+    fs
     .readFileSync(PROMPT_ESCENAS, "utf8")
     .replace("{{IDEA}}", () => reel.idea?.trim() || "(sin idea escrita; guíate por las frases)")
     .replace("{{FRASES}}", () => lista)
     .replace("{{REGLAS_ESCENA}}", () => fs.readFileSync(PROMPT_REGLAS_ESCENA, "utf8").trim())
-    .replace("{{TAREA}}", () => tarea);
+    .replace("{{TAREA}}", () => tarea),
+    perfilDe(slug),
+  );
   return { prompt, total: frases.length };
 };
 

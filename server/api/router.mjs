@@ -2,10 +2,11 @@ import { HttpError } from "../helpers/errores.mjs";
 import { enviar, leerBody } from "../helpers/http.mjs";
 import { rutasReels } from "./routes/reels.mjs";
 import { rutasProcesos } from "./routes/procesos.mjs";
+import { rutasPerfiles } from "./routes/perfiles.mjs";
 import { streamJob } from "./sse.mjs";
 import { servirOut } from "./archivos.mjs";
 
-const rutas = [...rutasReels, ...rutasProcesos];
+const rutas = [...rutasReels, ...rutasProcesos, ...rutasPerfiles];
 const SSE = /^\/api\/jobs\/([0-9a-f-]+)\/events$/;
 const ARCHIVO_OUT = /^\/api\/out\/([A-Za-z0-9._-]+)$/;
 

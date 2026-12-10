@@ -4,7 +4,8 @@ import type { Cue } from "../../../src/template/types";
 import type { ReelJson } from "../../../src/template/reelSpec";
 import { buildReelSpec } from "../../../src/template/reelSpec";
 import { parseSrt, stringifySrt } from "../../../src/template/srt";
-import { reelSources } from "../../../src/reels/registry.gen";
+import { perfiles, reelSources } from "../../../src/reels/registry.gen";
+import { PERFIL_PREDETERMINADO } from "../../../src/template/perfil";
 import { FPS } from "../../../src/theme";
 import { api, type Detalle, type Etapa } from "../api";
 import { useJob } from "../hooks/useJob";
@@ -123,14 +124,16 @@ export const EditorShell = ({ slug, pestana }: { slug: string; pestana: Pestana 
 
   // spec del borrador con los movimientos reales de cada frase (del registro generado)
   const movimientos = useMemo(() => reelSources.find((s) => s.slug === slug)?.movimientos ?? {}, [slug]);
+  // perfil de marca del borrador: colores y logo del preview, y qué opciones del café se muestran
+  const perfil = perfiles[json?.perfil ?? PERFIL_PREDETERMINADO] ?? perfiles[PERFIL_PREDETERMINADO] ?? {};
   const armado = useMemo(() => {
     if (!json || !cues.length) return { spec: null, error: cues.length ? null : "El guion todavía no tiene frases." };
     try {
-      return { spec: buildReelSpec(slug, json, stringifySrt(cues), movimientos), error: null };
+      return { spec: buildReelSpec(slug, json, stringifySrt(cues), movimientos, perfil), error: null };
     } catch (e) {
       return { spec: null, error: (e as Error).message };
     }
-  }, [slug, json, cues, movimientos]);
+  }, [slug, json, cues, movimientos, perfil]);
 
   const total = armado.spec ? armado.spec.durationInFrames / FPS : cues.length ? cues[cues.length - 1].end + 1.1 : 0;
 
@@ -241,6 +244,7 @@ export const EditorShell = ({ slug, pestana }: { slug: string; pestana: Pestana 
     recargar: cargar,
     refrescar,
     ir,
+    perfil,
     spec: armado.spec,
     errorSpec: armado.error,
     fps: FPS,

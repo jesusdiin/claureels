@@ -1,16 +1,18 @@
 import fs from "node:fs";
 import path from "node:path";
-import { ROOT, estadoVoz, leerGuion, leerReel, svgDeFrase, validarReel, validarSrt } from "../../pipeline/index.mjs";
+import { ROOT, estadoVoz, idPerfilDe, leerGuion, leerPerfil, leerReel, svgDeFrase, validarReel, validarSrt } from "../../pipeline/index.mjs";
 
 /** Modelo que consume la UI de un Reel: problemas, frases, voz, render e ilustraciones/movimiento por frase. */
 export const resumen = (slug) => {
   const json = leerReel(slug);
-  const v = validarSrt(leerGuion(slug));
+  const perfil = idPerfilDe(slug);
+  const v = validarSrt(leerGuion(slug), leerPerfil(perfil));
   // problemas: por qué el guion guardado no se puede renderizar (el paso Guion los muestra arriba)
   const problemas = [...v.errores, ...(v.ok ? validarReel(json, v.cues) : [])];
   const dur = json.durationSec ?? null;
   return {
     slug,
+    perfil,
     problemas,
     frases: v.cues,
     durationSec: dur,

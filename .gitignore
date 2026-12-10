@@ -18,5 +18,9 @@ public/*
 !public/brand/
 !public/fonts/
 
+# perfiles de marca: se versiona el de ejemplo (boba); los demás son de cada usuario
+/perfiles/*
+!/perfiles/boba/
+
 # generado: lo regenera `node scripts/reel.mjs sync`, pero lee reels/
 src/reels/registry.gen.ts

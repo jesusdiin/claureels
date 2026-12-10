@@ -1,0 +1,26 @@
+{
+  "nombre": "Boba & Coffee",
+  "tema": "café y bubble tea (boba)",
+  "audiencia": "personas que toman café o bubble tea y quienes atienden cafeterías y tiendas de boba",
+  "idioma": "español de México",
+  "tono": "cálido, directo y claro",
+  "contenido": "organico",
+  "cta": "",
+  "palabrasProhibidas": ["nosotros", "nosotras", "nuestro", "nuestra", "nuestros", "nuestras", "te invitamos", "pide", "pidan", "pedir", "ven a", "vengan", "compra", "comprar", "compre", "descarga", "descargar", "descargue", "oferta", "ofertas", "promoción", "promociones", "ordena", "ordenar"],
+  "evitar": ["No menciones software, apps ni puntos de venta."],
+  "paleta": "cálida: café, caramelo, crema, verde hoja; azul noche o rojo cereza como acento",
+  "catalogoCafe": true,
+  "colores": {
+    "tinta": "#2A1210",
+    "acento": "#C98A5C",
+    "crema": "#F6EDE6",
+    "textoClaro": "#FBF4EC",
+    "suave": "#9C8B84",
+    "brillo": "#FFD9A8",
+    "fondo": "#5A3626",
+    "fondoProfundo": "#2B1812"
+  },
+  "logo": "brand/logo.png",
+  "cierre": { "tagline": "", "cta": "", "fine": "" },
+  "vozId": ""
+}

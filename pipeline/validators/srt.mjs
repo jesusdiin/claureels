@@ -1,7 +1,8 @@
 import { toSec } from "../helpers/srt.mjs";
 import { revisarTono } from "./tono.mjs";
 import { MAX_FRASES, MAX_SEG, MIN_FRASES_SRT } from "../helpers/duracion.mjs";
-export const validarSrt = (srt) => {
+/** Estructura, tiempos y duración del guion; el tono, con las palabras prohibidas del perfil. */
+export const validarSrt = (srt, perfil) => {
   const errores = [];
   const bloques = srt.replace(/\r/g, "").trim().split(/\n\s*\n/);
   const cues = [];
@@ -22,6 +23,6 @@ export const validarSrt = (srt) => {
   if (cues.length < MIN_FRASES_SRT || cues.length > MAX_FRASES) errores.push(`Tiene ${cues.length} frases; deben ser entre ${MIN_FRASES_SRT} y ${MAX_FRASES}`);
   const fin = cues.length ? cues[cues.length - 1].end : 0;
   if (fin > MAX_SEG + 1) errores.push(`Dura ${fin.toFixed(1)} s; un Reel debe quedar por debajo de ${MAX_SEG + 1} s`);
-  errores.push(...revisarTono(cues.map((c) => c.text)));
+  errores.push(...revisarTono(cues.map((c) => c.text), perfil));
   return { ok: errores.length === 0, errores, cues: cues.length };
 };

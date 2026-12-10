@@ -22,7 +22,7 @@ export const Seccion = ({ titulo, aside, children }: { titulo: string; aside?: R
 /** Inspector: todo lo editable de la frase seleccionada. Sin selección, el resumen del reel. */
 export const Inspector = () => {
   const ed = useEditor();
-  const { seleccion: i, cues, motivos, editarFrases, setCues, enCadena, slug, detalle, version, generar, bloqueo, seleccionar } = ed;
+  const { seleccion: i, cues, motivos, editarFrases, setCues, enCadena, slug, detalle, version, generar, bloqueo, seleccionar, perfil } = ed;
   if (i === null || !cues[i]) return <Resumen />;
 
   const c = cues[i];
@@ -129,6 +129,8 @@ export const Inspector = () => {
       </Seccion>
 
       <Seccion titulo="Escena">
+        {/* el motivo (escena del catálogo del café) solo aplica a los perfiles que lo usan */}
+        {perfil.catalogoCafe && (
         <label className="block text-xs text-text-muted">
           <span className="mb-1 block">Motivo visual</span>
           <Select value={motivo?.motivo ?? ""} onChange={(e) => fijarMotivo(e.target.value)} aria-label={`Motivo de la frase ${n}`}>
@@ -140,6 +142,7 @@ export const Inspector = () => {
             ))}
           </Select>
         </label>
+        )}
         <EscenaCampo
           n={n}
           valor={motivo?.descripcion ?? ""}

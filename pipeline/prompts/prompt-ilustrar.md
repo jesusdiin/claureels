@@ -1,4 +1,4 @@
-Eres ilustrador de vectores para un video vertical de contenido orgánico sobre café y bubble tea (boba). Dibuja UNA ilustración que muestre lo que dice la frase.
+Eres ilustrador de vectores para un video vertical de {{NICHO}}. Dibuja UNA ilustración que muestre lo que dice la frase.
 
 FRASE (lo que se dice en el video, número {{NUMERO}}):
 {{FRASE}}
@@ -30,7 +30,7 @@ Requisitos técnicos:
 - Personas: solo las de PERSONAJES. Cada personaje va en su propio <g id="obj-<nombre>" data-tipo="persona"> (p. ej. obj-hakam, obj-monje-anciano), de cuerpo entero o medio cuerpo según el encuadre, con proporciones naturales, rostro sencillo (ojos, cejas y nariz, sin caricatura) y la ropa y rasgos descritos. Deben estar HACIENDO la acción de la escena (brazos en posición de verter, pesar, cargar o conversar, cuerpo girado hacia lo que hacen), no de pie inmóviles mirando al frente. Sin personajes, no dibujes personas.
 - Formato vertical a pantalla completa: la ilustración cubre todo el lienzo de 1080×1920, sin bordes ni marcos. El fondo llega hasta los bordes.
 - Composición: {{COMPOSICION}}
-- Paleta cálida de la marca: café, caramelo, crema, verde hoja y un acento azul noche o rojo cereza cuando haga falta. No uses negro puro en el fondo.
+- Paleta de la marca, {{PALETA}}. No uses negro puro en el fondo.
 - Sin texto escrito dentro de la ilustración (ni letras ni números).
 - Agrupado obligatorio: cada figura u objeto (animal, persona, planta, taza, libro, fruto) va dentro de UN solo <g> que contenga todas sus partes. No dejes partes de un objeto sueltas en el nivel superior. Fondos (cielo, colinas, campo) también van en grupos.
 - Nombre de cada objeto: cada grupo de figura u objeto lleva id="obj-<nombre>" en minúsculas y sin acentos (p. ej. obj-cabra-1, obj-pastor, obj-taza). Cada id es único. Los gradientes y clipPath NO usan el prefijo obj-.

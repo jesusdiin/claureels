@@ -49,6 +49,8 @@ export type ReelSpec = {
   motivos?: { at: number; until: number; motivo: string; objeto?: string; widget?: import("./escenas/widgets").Widget; ilustracion?: string; movimiento?: import("./escenas/movimiento").Movimiento }[];
   /** portada (miniatura) del Reel, si ya se generó su ilustración */
   portada?: import("./Portada").PortadaSpec;
+  /** colores y logo del perfil de marca (perfiles/<id>/perfil.json) */
+  marca?: import("./perfil").Marca;
   /** cuántas personas hay en la fila del café */
   queue?: number;
   /** puerta con calle de noche */

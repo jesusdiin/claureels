@@ -14,7 +14,7 @@ Reglas:
 - Continuidad: si la escena ocurre en el mismo lugar que la anterior, conserva el lugar y la luz.
 - Describe solo lo que se ve: nada de lo que dice la voz, ni intenciones, ni emociones abstractas.
 - Personas: solo si la frase las nombra, y entonces siempre aparecen, haciendo algo; ilustradas con proporciones naturales y rostro sencillo, sin caricatura. Sin letreros, letras ni números dentro de la escena.
-- Paleta cálida: café, caramelo, crema, verde hoja; azul noche o rojo cereza como acento.
+- Paleta {{PALETA}}.
 
 Ejemplo (el tema es solo ilustrativo; no copies sus objetos ni su luz), para la frase "El cold brew reposa doce horas en agua fría":
 {"protagonista": "frasco de cold brew", "personajes": [], "accion": "Un frasco de vidrio alto lleno de café molido y agua reposa sobre una barra de madera, con gotas de condensación resbalando por el vidrio.", "entorno": "Alrededor hay una jarra de hielo, un colador de tela doblado y un molino manual; al fondo, estantes con frascos de granos.", "luz": "Es temprano por la mañana y la luz entra fría y suave por una ventana a la derecha.", "encuadre": "plano medio, ligeramente desde arriba", "cambio": "pasa de la cafetera al frasco que reposa"}

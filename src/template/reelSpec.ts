@@ -1,5 +1,6 @@
 import React from "react";
 import { FPS } from "../theme";
+import { marcaDe, type Perfil } from "./perfil";
 import { parseSrt } from "./srt";
 import type { ReelSpec } from "./types";
 import { CorteScreen } from "../reels/CorteScreen";
@@ -15,6 +16,8 @@ export type TimeRef = number | { cue: number; offset?: number };
 
 /** Forma de reels/<slug>/reel.json */
 export type ReelJson = {
+  /** perfil de marca o nicho (perfiles/<id>/); sin él, el predeterminado (boba) */
+  perfil?: string;
   /** la idea original del Reel (la escribe el portal en el paso Idea) */
   idea?: string;
   /** duración en segundos; si falta, es el fin de la última frase + 1.1 s */
@@ -93,7 +96,7 @@ const motivosConFin = (json: ReelJson, cues: ReturnType<typeof parseSrt>, durati
 const numeroDeFrase = (ilustracion?: string) => ilustracion?.match(/escenas\/(\d+)\.svg$/)?.[1] ?? "";
 
 /** Construye el ReelSpec que consume la plantilla. `movimientos` son las funciones de movimiento por frase ("01", "02"…), generadas en reels/<slug>/movimiento/. */
-export const buildReelSpec = (slug: string, json: ReelJson, srt: string, movimientos: Record<string, Movimiento> = {}): ReelSpec => {
+export const buildReelSpec = (slug: string, json: ReelJson, srt: string, movimientos: Record<string, Movimiento> = {}, perfil?: Partial<Perfil> | null): ReelSpec => {
   const cues = parseSrt(srt);
   const duration = json.durationSec ?? cues[cues.length - 1].end + 1.1;
   const recording = construirGrabacion(json);
@@ -119,6 +122,7 @@ export const buildReelSpec = (slug: string, json: ReelJson, srt: string, movimie
     endCard: json.endCard,
     music: json.music,
     voice: json.voice,
+    marca: marcaDe(perfil),
     portada: json.portada?.ilustracion ? { titulo: json.portada.titulo ?? "", ilustracion: json.portada.ilustracion } : undefined,
   };
 };

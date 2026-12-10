@@ -9,7 +9,7 @@ Cada Reel es una carpeta en `reels/<slug>/`:
 
 ## Flujo (CLI)
 
-    npm run reel -- new <slug>                 # crea reels/<slug>/ con plantilla
+    npm run reel -- new <slug> [perfil]        # crea reels/<slug>/ con el perfil de marca (boba si no se indica)
     npm run reel:guion -- <slug> "<idea>"      # guion.srt con Claude Code (claude -p)
     npm run reel -- describir <slug> [n]       # qué se ve en cada frase (guía del ilustrador)
     npm run reel -- ilustrar <slug> [n]        # SVG de cada frase a partir de su escena
@@ -27,6 +27,16 @@ Credenciales de ElevenLabs en `.env`: `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID
 Llamadas a Claude (`pipeline/utils/claude.mjs`): sin MCP ni herramientas; guion, escenas y movimiento con
 `sonnet` y esfuerzo bajo (el guion pasó de ~150 s a ~55 s), ilustración con el modelo por defecto.
 Se cambia por tarea en `.env`: `REEL_MODELO_GUION=opus`, `REEL_ESFUERZO_ILUSTRAR=high`, etc.
+
+## Perfiles de marca
+
+Cada reel usa un perfil (`"perfil"` en `reel.json`; sin él, `boba`): `perfiles/<id>/perfil.json`. Define el tema,
+la audiencia, el idioma y el tono, si el contenido es orgánico (sin venta) o promocional (con llamado a la
+acción), las palabras prohibidas y reglas extra, la paleta de las ilustraciones, los colores y el logo del
+video, el cierre y la voz de ElevenLabs. Se editan en el portal (`#/perfiles`). Los prompts usan marcadores
+(`{{NICHO}}`, `{{IDIOMA}}`, `{{PALETA}}`, `{{REGLAS_TONO}}`…) que llena `pipeline/helpers/perfil-prompt.mjs`, y
+la plantilla toma colores y logo del registro. Solo se versiona `perfiles/boba/`; los logos subidos van a
+`public/perfiles/<id>/`. La barra del café, sus piezas y la maqueta del POS solo aplican con `catalogoCafe`.
 
 ## Movimiento
 

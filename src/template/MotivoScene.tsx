@@ -5,6 +5,7 @@ import type { Movimiento } from "./escenas/movimiento";
 import { MOTIVOS } from "./motivos";
 import { ESCENAS } from "./escenas";
 import type { Widget } from "./escenas/widgets";
+import { useColores } from "./marca";
 
 /**
  * Fondo visual de cada frase. `motivo` es una escena de la marca (escenas/) o un icono suelto
@@ -16,6 +17,9 @@ export type MotivoEnEscena = { at: number; until: number; motivo: string; objeto
 export const MotivoScene: React.FC<{ motivos: MotivoEnEscena[] }> = ({ motivos }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const c = useColores();
+  // fondo detrás de las ilustraciones: degradado con los colores del perfil
+  const fondo = `radial-gradient(ellipse at 50% 38%, ${c.fondo} 0%, ${c.fondoProfundo} 58%, color-mix(in srgb, ${c.fondoProfundo} 60%, black) 100%)`;
   const t = frame / fps;
 
   const activo = motivos.find((m) => t >= m.at - 0.05 && t < m.until) ?? null;
@@ -30,7 +34,7 @@ export const MotivoScene: React.FC<{ motivos: MotivoEnEscena[] }> = ({ motivos }
     return (
       <AbsoluteFill
         key={`${activo.at}-${activo.ilustracion}`}
-        style={{ background: "radial-gradient(ellipse at 50% 38%, #5A3626 0%, #2B1812 58%, #1A0B08 100%)", opacity: Math.min(1, s * 1.6) * salida }}
+        style={{ background: fondo, opacity: Math.min(1, s * 1.6) * salida }}
       >
         <IlustracionAnimada src={activo.ilustracion} t={t - activo.at} movimiento={activo.movimiento} />
         {/* sombra suave detrás de los subtítulos, para que el texto se lea sobre cualquier cielo */}
@@ -51,7 +55,7 @@ export const MotivoScene: React.FC<{ motivos: MotivoEnEscena[] }> = ({ motivos }
   }
 
   return (
-    <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 38%, #5A3626 0%, #2B1812 58%, #1A0B08 100%)" }}>
+    <AbsoluteFill style={{ background: fondo }}>
       <div
         style={{
           position: "absolute",

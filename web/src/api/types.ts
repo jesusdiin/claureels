@@ -3,6 +3,8 @@ import type { ReelJson } from "../../../src/template/reelSpec";
 export type VozEstado = "none" | "ok" | "stale" | "unknown";
 export type Resumen = {
   slug: string;
+  /** id del perfil de marca (perfiles/<id>/) */
+  perfil: string;
   /** por qué el guion guardado no se puede renderizar; vacío si está listo */
   problemas: string[];
   /** una marca por frase: ¿ya tiene su ilustración? */

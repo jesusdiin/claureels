@@ -3,6 +3,7 @@
 Reels verticales (1080×1920) hechos con [Remotion](https://www.remotion.dev/). Una idea se convierte en guion,
 ilustraciones animadas, voz en off y un MP4 listo para publicar. Claude Code escribe el guion, describe y
 dibuja cada escena y decide su movimiento; ElevenLabs pone la voz. Todo se edita en un editor de video local.
+Cada reel usa un **perfil de marca**, así la herramienta sirve para cualquier nicho (Boba & Coffee es el primero).
 
 ![El editor: panel del guion, preview 9:16, inspector de la frase y línea de tiempo](docs/capturas/editor.jpg)
 
@@ -48,6 +49,14 @@ Se abre con `npm run web` en `http://localhost:5173` y ocupa toda la ventana, co
 | Esc | Quitar la selección |
 
 Ninguno se activa mientras escribes en un campo.
+
+## Perfiles de marca
+
+Un perfil (`perfiles/<id>/perfil.json`, en el portal en **Perfiles de marca**) dice de qué trata el contenido,
+para quién es, en qué idioma y tono se escribe, si es orgánico (enseña sin vender) o promocional (nombra la
+marca y cierra con un llamado a la acción), qué palabras no se usan, la paleta de las ilustraciones, y los
+colores, el logo y el cierre del video. Claude lo sigue al escribir el guion, describir las escenas, dibujar
+y titular la portada; la plantilla toma de ahí colores y logo.
 
 ## Cómo se hace un reel
 
